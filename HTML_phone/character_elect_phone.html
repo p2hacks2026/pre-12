@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ページタイトル</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    /* PCでは背景をグレーにして、中央にスマホ枠を置く */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #e5e7eb;
+      font-family: sans-serif;
+    }
+
+    /* スマホ画面の枠(390px × 844px ≒ iPhone 14) */
+    .phone {
+      container-type: size;   /* 中で cqw / cqh が使える */
+      width: 100%;
+      max-width: 390px;
+      height: 100vh;
+      height: 100dvh;
+      max-height: 844px;
+      padding: 16px;
+      background: #fff;
+      overflow-y: auto;
+    }
+
+    /* PCなど広い画面では端末風の見た目にする */
+    @media (min-width: 500px) {
+      .phone {
+        border-radius: 32px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+      }
+    }
+
+    /* 左上のロゴ */
+    .logo {
+      display: block;
+      width: 80px;
+      height: 80px;
+    }
+
+    /* 縦に積む */
+    .layout {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+      margin-top: 16px;
+    }
+
+    .left,
+    .right {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 画像 */
+    .main-image {
+      display: block;
+      width: 100%;
+      height: 35cqh;          /* 35vh → 枠の高さ基準 */
+      object-fit: cover;
+      background: #cfd8e3;
+      border-radius: 8px;
+    }
+
+    /* ボタン共通 */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      background: #4a90d9;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: #357abd;
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid #1d4f8a;
+      outline-offset: 3px;
+    }
+
+    /* 大きいボタン(ボタン2・3は同じ大きさ) */
+    .btn-large {
+      height: 10cqh;
+      font-size: 20px;
+    }
+
+    /* ボタン2・3:中央揃え */
+    .btn-top,
+    .btn-mid {
+      width: 70%;
+      align-self: center;
+    }
+
+    /* ボタン1(再選択):画像の右下 */
+    .btn-half {
+      width: 40%;
+      height: 6cqh;
+      font-size: 16px;
+    }
+
+    .left-row {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* 小さいボタン(Next!):右下 */
+    .btn-small {
+      align-self: flex-end;
+      width: 40%;
+      height: 6cqh;
+      font-size: 16px;
+      background: #6b7f94;
+    }
+
+    .btn-small:hover {
+      background: #55677a;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone">
+
+    <!-- 左上のロゴイラスト -->
+    <svg class="logo" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="40" cy="40" r="36" fill="#4a90d9"/>
+      <polygon points="40,16 48,34 66,36 52,48 56,66 40,57 24,66 28,48 14,36 32,34" fill="#ffffff"/>
+    </svg>
+
+    <div class="layout">
+
+      <!-- 画像 + 再選択ボタン -->
+      <div class="left">
+        <img class="main-image" src="image.jpg" alt="メイン画像">
+        <div class="left-row">
+          <a class="btn btn-half" href="page1.html">再選択</a>
+        </div>
+      </div>
+
+      <!-- AIで作成 / 自分で作成 / Next! -->
+      <div class="right">
+        <a class="btn btn-large btn-top" href="page2.html">AIで作成</a>
+        <a class="btn btn-large btn-mid" href="page3.html">自分で作成</a>
+        <a class="btn btn-small" href="page4.html">Next！</a>
+      </div>
+
+    </div>
+
+  </div>
+
+</body>
+</html>
