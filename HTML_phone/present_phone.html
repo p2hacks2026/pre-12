@@ -22,24 +22,18 @@
       font-family: sans-serif;
     }
 
-    /* スマホ画面の枠(390px × 844px ≒ iPhone 14) */
-    .phone {
-      container-type: size;
-      width: 100%;
-      max-width: 390px;
-      height: 100vh;
-      height: 100dvh;
-      max-height: 844px;
-      padding: 16px;
-      background: #fff;
-      overflow-y: auto;
-    }
-
-    /* PCなど広い画面では端末風の見た目にする */
+    /* スマホ画面に合わせた枠*/
     @media (min-width: 500px) {
       .phone {
-        border-radius: 32px;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 390px;
+        height: 100vh;
+        height: 100dvh;
+        max-height: 844px;
+        padding: 16px;
+        background: #fff;
       }
     }
 
@@ -92,10 +86,10 @@
      <form action="present_detail.html" method="get">
 
       <div class="buttons">
-        <button type="button" name = "photo" value="bulb.png" style="background-image: url(bulb.png)"></button>
-        <button type="button" name = "photo" value="sample3.PNG" style="background-image: url(sample3.PNG)"></button>
-        <button type="button" name = "photo" value="sample2.PNG" style="background-image: url(sample2.PNG)"></button>
-        <button type="button" name = "photo" value="sample1.PNG" style="background-image: url(sample1.PNG)"></button>
+        <button type="submit" name = "photo" value="bulb.png" style="background-image: url(bulb.png)"></button>
+        <button type="submit" name = "photo" value="sample3.PNG" style="background-image: url(sample3.PNG)"></button>
+        <button type="submit" name = "photo" value="sample2.PNG" style="background-image: url(sample2.PNG)"></button>
+        <button type="submit" name = "photo" value="sample1.PNG" style="background-image: url(sample1.PNG)"></button>
       </div>
 
     </form>
