@@ -1,0 +1,14 @@
+
+body[data-color="red"]  { background: #ffe5e5; }
+body[data-color="blue"] { background: #e5eeff; }
+
+<p id="result"></p>
+
+<script>
+  const params = new URLSearchParams(location.search);
+  const color = params.get("color");
+  document.getElementById("result").textContent = "選んだ色: " + color;
+
+  // CSSに反映したい場合は、クラスや属性を付けます
+  document.body.dataset.color = color;
+</script>
