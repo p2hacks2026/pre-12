@@ -3,46 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <link rel = "stylesheet" href = "design.css"/ >
   <title>タイトル</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    /*全体を中央ぞろえに*/
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #e5e7eb;
-      font-family: sans-serif;
-    }
-
-    /* スマホ画面に合わせた枠*/
-    @media (min-width: 500px) {
-      .phone {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        max-width: 390px;
-        height: 100vh;
-        height: 100dvh;
-        max-height: 844px;
-        padding: 16px;
-        background: #fff;
-      }
-    }
-
-    /* ロゴ */
-    .logo {
-      display: block;
-      width: 80px;
-      height: 80px;
-      flex-shrink: 0;
-    }
-
     /* ロゴの下の画像。高さを固定して狭くする */
 .main-image {
   flex-shrink: 0;
@@ -84,8 +47,8 @@
 }
   </style>
 </head>
-<body>
 
+<body>
   <div class="phone">
 
     <!-- ロゴ -->
