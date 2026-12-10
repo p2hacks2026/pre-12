@@ -54,6 +54,7 @@
       height: 80px;
     }
 
+
     .title-return {
       margin-top: 4px;
       color: #4a90d9;
@@ -63,13 +64,6 @@
       white-space: nowrap;
     }
 
-    #galleryMessage {
-      flex: 0 0 auto;
-      margin: 12px 0 0;
-      color: #596b80;
-      font-size: 14px;
-      text-align: center;
-    }
 
     .buttons {
       display: grid;
@@ -89,8 +83,7 @@
       display: block;
       width: 100%;
       min-width: 0;
-      height: auto;
-      aspect-ratio: 1.1 / 1;
+
       padding: 0 4px;
       border: none;
       border-radius: 8px;
@@ -115,39 +108,7 @@
       left: 50%;
       transform: translateX(-50%);
       padding: 10px 16px;
-      border-radius: 8px;
-      background: #4a90d9;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
-      color: #fff;
-      white-space: nowrap;
-    }
 
-    [hidden] {
-      display: none !important;
-    }
-
-    @media (max-width: 360px) {
-      .phone {
-        padding: 12px;
-      }
-
-      .buttons {
-        gap: 8px;
-      }
-    }
-
-    @media (max-height: 560px) {
-      .phone {
-        padding-top: 8px;
-        padding-bottom: 8px;
-      }
-
-      .logo {
-        flex-basis: 56px;
-        width: 56px;
-        height: 56px;
-      }
-    }
   </style>
 </head>
 <body>
@@ -161,6 +122,7 @@
         <polygon points="40,16 48,34 66,36 52,48 56,66 40,57 24,66 28,48 14,36 32,34" fill="#ffffff"/>
       </svg>
       <a class="title-return" href="home.html">タイトルに戻る</a>
+
     </header>
 
     <!-- 保存した切り抜き画像を3列で順に並べる -->
