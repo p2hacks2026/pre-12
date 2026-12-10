@@ -43,15 +43,41 @@
       flex-shrink: 0;
     }
 
+    .detail-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .delete-button {
+      min-width: 76px;
+      height: 40px;
+      padding: 0 12px;
+      color: #fff;
+      background: #4a90d9;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .delete-button:hover {
+      background: #357abd;
+    }
+
     /* ロゴの下の画像。高さを固定して狭くする */
 .main-image {
   flex-shrink: 0;
-  width: 80%;
+  width: auto;
+  max-width: 100%;
   height: 280px;          /* 200px → 280px */
    margin: 16px auto;  
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 12px;
   background: #d1d5db;
+  cursor: pointer;
 }
 
     /* 画面の下のボタン2つ */
@@ -82,20 +108,83 @@
 .actions .btn:hover {
   filter: brightness(0.85);
 }
+
+.detail-status {
+  margin: 8px 0;
+  color: #b3261e;
+  text-align: center;
+}
+
+.delete-modal {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.38);
+}
+
+.delete-panel {
+  width: min(100%, 300px);
+  padding: 24px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+.delete-panel p {
+  margin: 0 0 18px;
+  font-size: 18px;
+}
+
+.delete-panel #deleteError {
+  color: #b3261e;
+  font-size: 14px;
+}
+
+.delete-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.delete-actions button {
+  height: 44px;
+  color: #fff;
+  background: #4a90d9;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.delete-actions button:last-child {
+  background: #6b7f94;
+}
+
+[hidden] {
+  display: none !important;
+}
   </style>
 </head>
 <body>
 
   <div class="phone">
 
-    <!-- ロゴ -->
-    <svg class="logo" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="40" cy="40" r="36" fill="#4a90d9"/>
-      <polygon points="40,16 48,34 66,36 52,48 56,66 40,57 24,66 28,48 14,36 32,34" fill="#ffffff"/>
-    </svg>
+    <header class="detail-header">
+      <!-- ロゴ -->
+      <svg class="logo" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="40" r="36" fill="#4a90d9"/>
+        <polygon points="40,16 48,34 66,36 52,48 56,66 40,57 24,66 28,48 14,36 32,34" fill="#ffffff"/>
+      </svg>
+      <button class="delete-button" id="deleteButton" type="button" hidden>削除</button>
+    </header>
 
     <!-- ロゴの下の画像 -->
-    <img id="result" class="main-image" alt="人型">
+    <p class="detail-status" id="detailStatus" role="status" hidden></p>
+    <img id="result" class="main-image" alt="切り抜いた画像" role="button" tabindex="0" aria-label="タップして元画像に切り替え">
 
     名前：
     <br>
@@ -109,12 +198,19 @@
 
   </div>
 
-  <!--選ばれた写真を受け取って配置する-->
-  <script>
-    const params = new URLSearchParams(location.search);
-    const image = params.get("photo");
-    document.getElementById("result").src = image;
-  </script>
+  <div class="delete-modal" id="deleteModal" role="alertdialog" aria-modal="true" aria-labelledby="deleteQuestion" hidden>
+    <div class="delete-panel">
+      <p id="deleteQuestion">削除しますか？</p>
+      <p id="deleteError" role="alert" hidden>削除できませんでした。もう一度お試しください。</p>
+      <div class="delete-actions">
+        <button id="confirmDeleteButton" type="button">はい</button>
+        <button id="cancelDeleteButton" type="button">いいえ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/photo-store.js" defer></script>
+  <script src="js/present-detail.js" defer></script>
 
 </body>
 </html>
