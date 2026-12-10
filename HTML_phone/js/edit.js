@@ -18,7 +18,7 @@ const resetButton = document.getElementById("reset-button");
 
 const previewButton = document.getElementById("preview-button");
 const backButton = document.getElementById("back-button");
-const downloadButton = document.getElementById("download-button");
+const saveButton = document.getElementById("save-button");
 
 const editorView = document.getElementById("editor-view");
 const resultView = document.getElementById("result-view");
@@ -29,6 +29,9 @@ const resultCtx = resultCanvas.getContext("2d");
 const toggleAdjustment = document.getElementById("toggle-adjustment");
 const adjustmentPanel = document.getElementById("adjustment-panel");
 const toggleIcon = document.getElementById("toggle-icon");
+const previewDescription = document.getElementById("preview-description");
+const statusMessage = document.getElementById("edit-status");
+const resultStatus = document.getElementById("result-status");
 
 
 // ===================================
@@ -46,128 +49,70 @@ resultCanvas.height = CANVAS_HEIGHT;
 
 
 // ===================================
-// 切り抜き形状（Path2D）
-// アップロードされた形状をそのまま使用
-// ===================================
+//
+// カメラ画面と共通の「丸＋細長い楕円」形状
+//
 
-// 横方向の補正
-const CENTER_X = 25;
+const CUTOUT_FRAME_WIDTH = 400;
+const HEAD_DIAMETER = 120;
+const HEAD_RADIUS = HEAD_DIAMETER / 2;
+const STEM_MAX_WIDTH = 140;
+const STEM_TARGET_HEIGHT = STEM_MAX_WIDTH * 2.5;
+const SHAPE_GAP = 20;
+const FRAME_MARGIN = 16;
 
-// マスク全体を構成するPath2D
-const clipPath = new Path2D();
+function getCutoutGeometry(frameHeight) {
+    const bodyHeight = Math.max(
+        0,
+        Math.min(STEM_TARGET_HEIGHT, frameHeight - HEAD_DIAMETER - SHAPE_GAP - FRAME_MARGIN * 2)
+    );
+    const totalHeight = HEAD_DIAMETER + SHAPE_GAP + bodyHeight;
+    const top = (frameHeight - totalHeight) / 2;
+    const headY = top + HEAD_RADIUS;
+    const bodyTop = headY + HEAD_RADIUS + SHAPE_GAP;
 
+    return {
+        frameHeight: frameHeight,
+        headX: CUTOUT_FRAME_WIDTH / 2,
+        headY: headY,
+        headRadius: HEAD_RADIUS,
+        bodyTop: bodyTop,
+        bodyHeight: bodyHeight,
+        stemCenterX: CUTOUT_FRAME_WIDTH / 2,
+        stemCenterY: bodyTop + bodyHeight / 2,
+        stemRadiusX: STEM_MAX_WIDTH / 2,
+        stemRadiusY: bodyHeight / 2,
+    };
+}
 
-// -----------------------------------
-// 上部の丸い部分
-// -----------------------------------
+function createCutoutPath() {
+    const frameHeight = CUTOUT_FRAME_WIDTH * CANVAS_HEIGHT / CANVAS_WIDTH;
+    const shape = getCutoutGeometry(frameHeight);
+    const scaleX = CANVAS_WIDTH / CUTOUT_FRAME_WIDTH;
+    const scaleY = CANVAS_HEIGHT / frameHeight;
+    const path = new Path2D();
 
-const topPath = new Path2D();
+    path.arc(
+        shape.headX * scaleX,
+        shape.headY * scaleY,
+        shape.headRadius * scaleX,
+        0,
+        Math.PI * 2
+    );
+    path.ellipse(
+        shape.stemCenterX * scaleX,
+        shape.stemCenterY * scaleY,
+        shape.stemRadiusX * scaleX,
+        shape.stemRadiusY * scaleY,
+        0,
+        0,
+        Math.PI * 2
+    );
 
-topPath.moveTo(520 + CENTER_X, 140);
+    return path;
+}
 
-topPath.bezierCurveTo(
-    607 + CENTER_X, 140,
-    680 + CENTER_X, 211,
-    680 + CENTER_X, 298
-);
-
-topPath.bezierCurveTo(
-    680 + CENTER_X, 385,
-    607 + CENTER_X, 458,
-    520 + CENTER_X, 458
-);
-
-topPath.bezierCurveTo(
-    432 + CENTER_X, 458,
-    360 + CENTER_X, 385,
-    360 + CENTER_X, 298
-);
-
-topPath.bezierCurveTo(
-    360 + CENTER_X, 211,
-    432 + CENTER_X, 140,
-    520 + CENTER_X, 140
-);
-
-topPath.closePath();
-
-
-// -----------------------------------
-// 下部の裾が広がった部分
-// -----------------------------------
-
-const bottomPath = new Path2D();
-
-bottomPath.moveTo(456 + CENTER_X, 520);
-
-// 上端
-bottomPath.lineTo(568 + CENTER_X, 520);
-
-// 右上の角から右側の斜面
-bottomPath.bezierCurveTo(
-    581 + CENTER_X, 520,
-    586 + CENTER_X, 565,
-    600 + CENTER_X, 620
-);
-
-bottomPath.bezierCurveTo(
-    620 + CENTER_X, 700,
-    650 + CENTER_X, 850,
-    671 + CENTER_X, 1011
-);
-
-// 右下側
-bottomPath.bezierCurveTo(
-    685 + CENTER_X, 1065,
-    700 + CENTER_X, 1125,
-    706 + CENTER_X, 1156
-);
-
-// 右下の丸み
-bottomPath.bezierCurveTo(
-    700 + CENTER_X, 1205,
-    665 + CENTER_X, 1245,
-    618 + CENTER_X, 1266
-);
-
-bottomPath.bezierCurveTo(
-    575 + CENTER_X, 1288,
-    540 + CENTER_X, 1296,
-    471 + CENTER_X, 1296
-);
-
-// 下端から左側の丸み
-bottomPath.bezierCurveTo(
-    405 + CENTER_X, 1285,
-    350 + CENTER_X, 1250,
-    329 + CENTER_X, 1206
-);
-
-bottomPath.bezierCurveTo(
-    315 + CENTER_X, 1180,
-    311 + CENTER_X, 1165,
-    311 + CENTER_X, 1153
-);
-
-// 左側の斜面
-bottomPath.bezierCurveTo(
-    330 + CENTER_X, 1070,
-    350 + CENTER_X, 980,
-    376 + CENTER_X, 863
-);
-
-bottomPath.bezierCurveTo(
-    400 + CENTER_X, 750,
-    430 + CENTER_X, 610,
-    456 + CENTER_X, 520
-);
-
-bottomPath.closePath();
-
-
-// 2つの図形を1つのマスクとして扱う
-clipPath.addPath(topPath);
-clipPath.addPath(bottomPath);
+const clipPath = createCutoutPath();
 
 
 // ===================================
@@ -175,6 +120,8 @@ clipPath.addPath(bottomPath);
 // ===================================
 
 let photo = null;
+let originalImageDataUrl = "";
+let cutoutCreatedAt = null;
 
 // マスクの拡大率
 let clipZoom = 1;
@@ -204,46 +151,83 @@ let lastY = 0;
 // 写真の読み込み
 // ===================================
 
-imageInput.addEventListener("change", (event) => {
-
-    const file = event.target.files[0];
-
-    if (!file) return;
-
-    if (!file.type.startsWith("image/")) {
-        alert("画像ファイルを選択してください");
-        return;
+function showStatus(message, state, target) {
+    const element = target || (resultView.hidden ? statusMessage : resultStatus);
+    element.textContent = message || "";
+    if (state) {
+        element.dataset.state = state;
+    } else {
+        delete element.dataset.state;
     }
+}
 
+function applyImageDataUrl(imageDataUrl) {
     const newPhoto = new Image();
-    const url = URL.createObjectURL(file);
 
     newPhoto.onload = () => {
-
-        URL.revokeObjectURL(url);
-
         photo = newPhoto;
-
+        originalImageDataUrl = imageDataUrl;
+        cutoutCreatedAt = null;
         resetAdjustment();
-
-        console.log("写真の読み込み成功");
-
+        previewButton.disabled = false;
+        previewDescription.textContent = "写真を動かして、切り抜く位置を調整してください。";
+        showStatus("写真を読み込みました。", null, statusMessage);
     };
 
     newPhoto.onerror = () => {
-
-        URL.revokeObjectURL(url);
-
-        console.error("写真の読み込みに失敗しました");
-
-        alert("画像を読み込めませんでした");
-
+        photo = null;
+        originalImageDataUrl = "";
+        previewButton.disabled = true;
+        showStatus("画像を読み込めませんでした。別の画像を選択してください。", "error", statusMessage);
     };
 
-    newPhoto.src = url;
+    newPhoto.src = imageDataUrl;
+}
 
+function setTargetImage(imageDataUrl) {
+    if (typeof imageDataUrl !== "string" || !imageDataUrl.startsWith("data:image/")) {
+        showStatus("画像データを読み込めませんでした。", "error", statusMessage);
+        return;
+    }
+    applyImageDataUrl(imageDataUrl);
+}
+
+window.setTargetImage = setTargetImage;
+
+imageInput.addEventListener("change", (event) => {
+    const file = event.target.files && event.target.files[0];
+
+    if (!file) return;
+
+    imageInput.value = "";
+
+    if (!file.type.startsWith("image/")) {
+        showStatus("画像ファイルを選択してください。", "error", statusMessage);
+        imageInput.value = "";
+        return;
+    }
+
+    photo = null;
+    originalImageDataUrl = "";
+    previewButton.disabled = true;
+    ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    showStatus("写真を読み込んでいます…", null, statusMessage);
+    const reader = new FileReader();
+
+    reader.onload = () => {
+        if (typeof reader.result !== "string") {
+            showStatus("画像を読み込めませんでした。", "error", statusMessage);
+            return;
+        }
+        applyImageDataUrl(reader.result);
+    };
+
+    reader.onerror = () => {
+        showStatus("画像を読み込めませんでした。", "error", statusMessage);
+    };
+
+    reader.readAsDataURL(file);
 });
-
 
 // ===================================
 // 写真の描画
@@ -656,14 +640,14 @@ resetButton.addEventListener("click", () => {
 
 previewButton.addEventListener("click", () => {
 
-    if (!photo) {
-
-        alert("先に写真を読み込んでください");
+    if (!photo || !originalImageDataUrl) {
+        showStatus("先に写真を選択してください。", "error", statusMessage);
         return;
-
     }
 
     createResult();
+    cutoutCreatedAt = new Date();
+    showStatus("", null, resultStatus);
 
     editorView.hidden = true;
     resultView.hidden = false;
@@ -684,210 +668,57 @@ backButton.addEventListener("click", () => {
 
 
 // ===================================
-// IndexedDB保存機能
-// START
+// 透過PNGの取得とIndexedDB保存
 // ===================================
 
-const DB_NAME = "PhotoCropperDB";
-const DB_VERSION = 1;
-const STORE_NAME = "pngImages";
-
-
-function openDatabase() {
-
-    return new Promise((resolve, reject) => {
-
-        if (!window.indexedDB) {
-
-            reject(new Error("このブラウザはIndexedDBに対応していません"));
-
-            return;
-
-        }
-
-        const request = indexedDB.open(DB_NAME, DB_VERSION);
-
-        request.onupgradeneeded = (event) => {
-
-            const db = event.target.result;
-
-            if (!db.objectStoreNames.contains(STORE_NAME)) {
-
-                db.createObjectStore(STORE_NAME);
-
-            }
-
-        };
-
-        request.onsuccess = () => {
-
-            resolve(request.result);
-
-        };
-
-        request.onerror = () => {
-
-            reject(request.error);
-
-        };
-
-    });
-
+function getCutoutImage() {
+    if (!photo || !resultCanvas.width || !resultCanvas.height) {
+        throw new Error("切り抜き画像がありません。");
+    }
+    return resultCanvas.toDataURL("image/png");
 }
 
+window.getCutoutImage = getCutoutImage;
 
-async function saveToIndexedDB(blob) {
-
-    const db = await openDatabase();
-
-    return new Promise((resolve, reject) => {
-
-        const transaction = db.transaction(STORE_NAME, "readwrite");
-
-        const store = transaction.objectStore(STORE_NAME);
-
-        // "latest" に最新のPNGを保存（既存データは上書き）
-        store.put(blob, "latest");
-
-        transaction.oncomplete = () => {
-
-            db.close();
-
-            resolve();
-
-        };
-
-        transaction.onerror = () => {
-
-            db.close();
-
-            reject(transaction.error);
-
-        };
-
-        transaction.onabort = () => {
-
-            db.close();
-
-            reject(transaction.error || new Error("保存が中断されました"));
-
-        };
-
-    });
-
+function formatJapaneseDate(date) {
+    return date.getFullYear() + "年" + (date.getMonth() + 1) + "月" + date.getDate() + "日";
 }
 
-// IndexedDB保存機能
-// END
-// ===================================
+async function saveCutoutToGallery() {
+    saveButton.disabled = true;
+    backButton.disabled = true;
+    showStatus("保存しています…", null, resultStatus);
 
+    try {
+        if (!window.PhotoStore || typeof window.PhotoStore.savePair !== "function") {
+            throw new Error("IndexedDBの保存機能を読み込めませんでした。");
+        }
+        if (!originalImageDataUrl) {
+            throw new Error("元画像が見つかりません。");
+        }
 
-// ===================================
-// 通常ダウンロード機能
-// START
-// ===================================
+        const record = await window.PhotoStore.savePair({
+            cutoutImage: getCutoutImage(),
+            originalImage: originalImageDataUrl,
+            birthday: formatJapaneseDate(cutoutCreatedAt || new Date())
+        });
 
-function downloadPNG(blob) {
-
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "cropped-image.png";
-
-    document.body.appendChild(link);
-
-    link.click();
-
-    link.remove();
-
-    setTimeout(() => {
-
-        URL.revokeObjectURL(url);
-
-    }, 1000);
-
+        showStatus("保存しました！", null, resultStatus);
+        window.setTimeout(() => {
+            window.location.href = "./present_phone.html?saved=1&id=" + encodeURIComponent(record.id);
+        }, 350);
+    } catch (error) {
+        console.error("Could not save the photo pair to IndexedDB.", error);
+        const message = error && error.name === "QuotaExceededError"
+            ? "容量がいっぱいで保存できません"
+            : "保存に失敗しました。もう一度お試しください。";
+        showStatus(message, "error", resultStatus);
+        saveButton.disabled = false;
+        backButton.disabled = false;
+    }
 }
 
-// 通常ダウンロード機能
-// END
-// ===================================
-
-
-// ===================================
-// PNG保存
-// ===================================
-
-downloadButton.addEventListener("click", () => {
-
-    resultCanvas.toBlob(async (blob) => {
-
-        if (!blob) {
-
-            alert("画像の生成に失敗しました");
-
-            return;
-
-        }
-
-        let indexedDBSaved = false;
-        let downloaded = false;
-
-
-        // IndexedDBへの保存
-        try {
-
-            await saveToIndexedDB(blob);
-
-            indexedDBSaved = true;
-
-            console.log("IndexedDBへの保存に成功しました");
-
-        } catch (error) {
-
-            console.error("IndexedDBへの保存に失敗しました", error);
-
-        }
-
-
-        // 通常ダウンロード
-        try {
-
-            downloadPNG(blob);
-
-            downloaded = true;
-
-            console.log("PNGのダウンロードを開始しました");
-
-        } catch (error) {
-
-            console.error("PNGのダウンロードに失敗しました", error);
-
-        }
-
-
-        if (indexedDBSaved && downloaded) {
-
-            alert("PNGを保存しました");
-
-        } else if (indexedDBSaved) {
-
-            alert("ブラウザ内には保存しましたが、ダウンロードに失敗しました");
-
-        } else if (downloaded) {
-
-            alert("ダウンロードを開始しました。ブラウザ内への保存には失敗しました");
-
-        } else {
-
-            alert("画像の保存に失敗しました");
-
-        }
-
-    }, "image/png");
-
-});
+saveButton.addEventListener("click", saveCutoutToGallery);
 
 
 // ===================================
@@ -908,3 +739,6 @@ toggleAdjustment.addEventListener("click", () => {
     );
 
 });
+
+
+

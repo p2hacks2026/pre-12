@@ -11,7 +11,6 @@
         reject(new Error("IndexedDB is not available."));
         return;
       }
-
       let request;
       try {
         request = global.indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
@@ -19,7 +18,6 @@
         reject(error);
         return;
       }
-
       request.onupgradeneeded = function () {
         const database = request.result;
         if (!database.objectStoreNames.contains(STORE_NAME)) {
@@ -38,18 +36,27 @@
     });
   }
 
-  function createId() {
+  function createId(timestamp) {
     const suffix = global.crypto && typeof global.crypto.randomUUID === "function"
       ? global.crypto.randomUUID()
       : Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
-    return String(Date.now()).padStart(13, "0") + "-" + suffix;
+    return String(timestamp || Date.now()).padStart(13, "0") + "-" + suffix;
   }
 
-  function transact(mode, makeRequest) {
+  function formatJapaneseDate(date) {
+    return date.getFullYear() + "年" + (date.getMonth() + 1) + "月" + date.getDate() + "日";
+  }
+
+  function getDateFromId(id) {
+    const timestamp = Number(String(id).split("-")[0]);
+    const date = Number.isFinite(timestamp) && timestamp > 0 ? new Date(timestamp) : new Date();
+    return formatJapaneseDate(date);
+  }
+
+  function runTransaction(mode, operation) {
     return openDatabase().then(function (database) {
       return new Promise(function (resolve, reject) {
         let transaction;
-        let request;
         let result;
         let settled = false;
 
@@ -62,70 +69,126 @@
 
         try {
           transaction = database.transaction(STORE_NAME, mode);
-          request = makeRequest(transaction.objectStore(STORE_NAME));
+          transaction.oncomplete = function () {
+            if (settled) return;
+            settled = true;
+            database.close();
+            resolve(result);
+          };
+          transaction.onerror = function () {
+            fail(transaction.error);
+          };
+          transaction.onabort = function () {
+            fail(transaction.error);
+          };
+          operation(transaction.objectStore(STORE_NAME), function (value) {
+            result = value;
+          });
         } catch (error) {
+          if (transaction) {
+            try {
+              transaction.abort();
+            } catch (abortError) {
+              // The transaction may already have completed.
+            }
+          }
           fail(error);
-          return;
         }
-
-        if (request) {
-          request.onsuccess = function () {
-            result = request.result;
-          };
-          request.onerror = function () {
-            fail(request.error);
-          };
-        }
-        transaction.oncomplete = function () {
-          if (settled) return;
-          settled = true;
-          database.close();
-          resolve(result);
-        };
-        transaction.onerror = function () {
-          fail(transaction.error);
-        };
-        transaction.onabort = function () {
-          fail(transaction.error);
-        };
       });
     });
   }
 
   function savePair(images) {
+    const createdAt = new Date();
     const record = {
-      id: createId(),
+      id: createId(createdAt.getTime()),
       cutoutImage: images.cutoutImage,
       originalImage: images.originalImage,
+      name: typeof images.name === "string" ? images.name : "",
+      birthday: images.birthday || formatJapaneseDate(createdAt),
     };
-    return transact("readwrite", function (store) {
-      return store.add(record);
-    }).then(function () {
-      return record;
+    return runTransaction("readwrite", function (store, setResult) {
+      const request = store.add(record);
+      request.onsuccess = function () {
+        setResult(record);
+      };
     });
   }
 
   function getAll() {
-    return transact("readonly", function (store) {
-      return store.getAll();
+    return runTransaction("readonly", function (store, setResult) {
+      const request = store.getAll();
+      request.onsuccess = function () {
+        const records = request.result || [];
+        records.sort(function (a, b) {
+          return String(a.id).localeCompare(String(b.id));
+        });
+        setResult(records);
+      };
     }).then(function (records) {
-      return (records || []).sort(function (a, b) {
-        return String(a.id).localeCompare(String(b.id));
-      });
+      return records || [];
     });
   }
 
   function getById(id) {
-    return transact("readonly", function (store) {
-      return store.get(id);
+    return runTransaction("readwrite", function (store, setResult) {
+      const request = store.get(id);
+      request.onsuccess = function () {
+        const record = request.result || null;
+        if (!record) {
+          setResult(null);
+          return;
+        }
+
+        let needsUpdate = false;
+        if (typeof record.name !== "string") {
+          record.name = "";
+          needsUpdate = true;
+        }
+        if (typeof record.birthday !== "string" || !record.birthday) {
+          record.birthday = getDateFromId(record.id);
+          needsUpdate = true;
+        }
+        if (needsUpdate) {
+          const updateRequest = store.put(record);
+          updateRequest.onsuccess = function () {
+            setResult(record);
+          };
+        } else {
+          setResult(record);
+        }
+      };
+    });
+  }
+
+  function updateName(id, name) {
+    return runTransaction("readwrite", function (store, setResult) {
+      const request = store.get(id);
+      request.onsuccess = function () {
+        const record = request.result || null;
+        if (!record) {
+          setResult(null);
+          return;
+        }
+        record.name = String(name);
+        if (typeof record.birthday !== "string" || !record.birthday) {
+          record.birthday = getDateFromId(record.id);
+        }
+        const updateRequest = store.put(record);
+        updateRequest.onsuccess = function () {
+          setResult(record);
+        };
+      };
     }).then(function (record) {
-      return record || null;
+      if (!record) throw new Error("The saved photo was not found.");
+      return record;
     });
   }
 
   function deleteById(id) {
-    return transact("readwrite", function (store) {
-      return store.delete(id);
+    return runTransaction("readwrite", function (store, setResult) {
+      store.delete(id);
+      setResult(true);
     });
   }
 
@@ -133,6 +196,7 @@
     savePair: savePair,
     getAll: getAll,
     getById: getById,
+    updateName: updateName,
     deleteById: deleteById,
   };
 })(window);
