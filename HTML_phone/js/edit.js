@@ -49,128 +49,70 @@ resultCanvas.height = CANVAS_HEIGHT;
 
 
 // ===================================
-// 切り抜き形状（Path2D）
-// アップロードされた形状をそのまま使用
-// ===================================
+//
+// カメラ画面と共通の「丸＋細長い楕円」形状
+//
 
-// 横方向の補正
-const CENTER_X = 25;
+const CUTOUT_FRAME_WIDTH = 400;
+const HEAD_DIAMETER = 120;
+const HEAD_RADIUS = HEAD_DIAMETER / 2;
+const STEM_MAX_WIDTH = 140;
+const STEM_TARGET_HEIGHT = STEM_MAX_WIDTH * 2.5;
+const SHAPE_GAP = 20;
+const FRAME_MARGIN = 16;
 
-// マスク全体を構成するPath2D
-const clipPath = new Path2D();
+function getCutoutGeometry(frameHeight) {
+    const bodyHeight = Math.max(
+        0,
+        Math.min(STEM_TARGET_HEIGHT, frameHeight - HEAD_DIAMETER - SHAPE_GAP - FRAME_MARGIN * 2)
+    );
+    const totalHeight = HEAD_DIAMETER + SHAPE_GAP + bodyHeight;
+    const top = (frameHeight - totalHeight) / 2;
+    const headY = top + HEAD_RADIUS;
+    const bodyTop = headY + HEAD_RADIUS + SHAPE_GAP;
 
+    return {
+        frameHeight: frameHeight,
+        headX: CUTOUT_FRAME_WIDTH / 2,
+        headY: headY,
+        headRadius: HEAD_RADIUS,
+        bodyTop: bodyTop,
+        bodyHeight: bodyHeight,
+        stemCenterX: CUTOUT_FRAME_WIDTH / 2,
+        stemCenterY: bodyTop + bodyHeight / 2,
+        stemRadiusX: STEM_MAX_WIDTH / 2,
+        stemRadiusY: bodyHeight / 2,
+    };
+}
 
-// -----------------------------------
-// 上部の丸い部分
-// -----------------------------------
+function createCutoutPath() {
+    const frameHeight = CUTOUT_FRAME_WIDTH * CANVAS_HEIGHT / CANVAS_WIDTH;
+    const shape = getCutoutGeometry(frameHeight);
+    const scaleX = CANVAS_WIDTH / CUTOUT_FRAME_WIDTH;
+    const scaleY = CANVAS_HEIGHT / frameHeight;
+    const path = new Path2D();
 
-const topPath = new Path2D();
+    path.arc(
+        shape.headX * scaleX,
+        shape.headY * scaleY,
+        shape.headRadius * scaleX,
+        0,
+        Math.PI * 2
+    );
+    path.ellipse(
+        shape.stemCenterX * scaleX,
+        shape.stemCenterY * scaleY,
+        shape.stemRadiusX * scaleX,
+        shape.stemRadiusY * scaleY,
+        0,
+        0,
+        Math.PI * 2
+    );
 
-topPath.moveTo(520 + CENTER_X, 140);
+    return path;
+}
 
-topPath.bezierCurveTo(
-    607 + CENTER_X, 140,
-    680 + CENTER_X, 211,
-    680 + CENTER_X, 298
-);
-
-topPath.bezierCurveTo(
-    680 + CENTER_X, 385,
-    607 + CENTER_X, 458,
-    520 + CENTER_X, 458
-);
-
-topPath.bezierCurveTo(
-    432 + CENTER_X, 458,
-    360 + CENTER_X, 385,
-    360 + CENTER_X, 298
-);
-
-topPath.bezierCurveTo(
-    360 + CENTER_X, 211,
-    432 + CENTER_X, 140,
-    520 + CENTER_X, 140
-);
-
-topPath.closePath();
-
-
-// -----------------------------------
-// 下部の裾が広がった部分
-// -----------------------------------
-
-const bottomPath = new Path2D();
-
-bottomPath.moveTo(456 + CENTER_X, 520);
-
-// 上端
-bottomPath.lineTo(568 + CENTER_X, 520);
-
-// 右上の角から右側の斜面
-bottomPath.bezierCurveTo(
-    581 + CENTER_X, 520,
-    586 + CENTER_X, 565,
-    600 + CENTER_X, 620
-);
-
-bottomPath.bezierCurveTo(
-    620 + CENTER_X, 700,
-    650 + CENTER_X, 850,
-    671 + CENTER_X, 1011
-);
-
-// 右下側
-bottomPath.bezierCurveTo(
-    685 + CENTER_X, 1065,
-    700 + CENTER_X, 1125,
-    706 + CENTER_X, 1156
-);
-
-// 右下の丸み
-bottomPath.bezierCurveTo(
-    700 + CENTER_X, 1205,
-    665 + CENTER_X, 1245,
-    618 + CENTER_X, 1266
-);
-
-bottomPath.bezierCurveTo(
-    575 + CENTER_X, 1288,
-    540 + CENTER_X, 1296,
-    471 + CENTER_X, 1296
-);
-
-// 下端から左側の丸み
-bottomPath.bezierCurveTo(
-    405 + CENTER_X, 1285,
-    350 + CENTER_X, 1250,
-    329 + CENTER_X, 1206
-);
-
-bottomPath.bezierCurveTo(
-    315 + CENTER_X, 1180,
-    311 + CENTER_X, 1165,
-    311 + CENTER_X, 1153
-);
-
-// 左側の斜面
-bottomPath.bezierCurveTo(
-    330 + CENTER_X, 1070,
-    350 + CENTER_X, 980,
-    376 + CENTER_X, 863
-);
-
-bottomPath.bezierCurveTo(
-    400 + CENTER_X, 750,
-    430 + CENTER_X, 610,
-    456 + CENTER_X, 520
-);
-
-bottomPath.closePath();
-
-
-// 2つの図形を1つのマスクとして扱う
-clipPath.addPath(topPath);
-clipPath.addPath(bottomPath);
+const clipPath = createCutoutPath();
 
 
 // ===================================
@@ -797,4 +739,6 @@ toggleAdjustment.addEventListener("click", () => {
     );
 
 });
+
+
 
