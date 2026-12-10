@@ -5,51 +5,53 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>タイトル</title>
   <style>
-    
-    /*レイアウトが崩れることを防止*/
     * {
       box-sizing: border-box;
     }
 
-    /* PCでは背景をグレーにして、中央にスマホ枠を置く */
+    html,
     body {
+      width: 100%;
+      height: 100%;
       margin: 0;
-      min-height: 100vh;
+    }
+
+    body {
       display: flex;
       justify-content: center;
       align-items: center;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
       background: #e5e7eb;
       font-family: sans-serif;
     }
 
-    /* スマホ画面に合わせた枠*/
-    @media (min-width: 500px) {
-      .phone {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        max-width: 390px;
-        height: 100vh;
-        height: 100dvh;
-        max-height: 844px;
-        padding: 16px;
-        background: #fff;
-      }
-    }
-
-    /* 左上のロゴ */
-    .logo {
-      display: block;
-      width: 80px;
-      height: 80px;
+    .phone {
+      display: flex;
+      flex-direction: column;
+      width: min(100%, 390px);
+      height: 100vh;
+      height: 100dvh;
+      max-height: 844px;
+      padding: 16px;
+      overflow: hidden;
+      background: #fff;
     }
 
     .page-header {
       display: flex;
-      flex-shrink: 0;
+      flex: 0 0 auto;
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    .logo {
+      display: block;
+      flex: 0 0 80px;
+      width: 80px;
+      height: 80px;
     }
 
     .title-return {
@@ -61,29 +63,47 @@
       white-space: nowrap;
     }
 
-    /* ロゴの下:横3列。4つ目以降は次の行の左端から並ぶ */
+    #galleryMessage {
+      flex: 0 0 auto;
+      margin: 12px 0 0;
+      color: #596b80;
+      font-size: 14px;
+      text-align: center;
+    }
+
     .buttons {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);  /* 4列 → 3列 */
-      gap: 12px;                              /* 32px → 12px */
-      margin-top: 16px;
+      flex: 1 1 auto;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-content: start;
+      gap: 12px;
       width: 100%;
+      min-height: 0;
+      margin: 16px 0 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
 
-    /* 画像は枠の80%、高さは枠の20% */
     .buttons button {
+      display: block;
+      width: 100%;
       min-width: 0;
-      height: 100px;                          /* 134px → 100px(幅に合わせて縮小) */
+      height: auto;
+      aspect-ratio: 1.1 / 1;
       padding: 0 4px;
-      font-size: 16px;
-      color: #fff;
-      background-size: cover;
       border: none;
       border-radius: 8px;
+      background-color: #f0f0f0;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: cover;
+      color: #fff;
+      font-size: 16px;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
-    /*ボタンの上にカーソルがあるとき、画像の明るさを暗くする*/
     .buttons button:hover {
       filter: brightness(0.85);
     }
@@ -95,11 +115,38 @@
       left: 50%;
       transform: translateX(-50%);
       padding: 10px 16px;
-      color: #fff;
-      background: #4a90d9;
       border-radius: 8px;
+      background: #4a90d9;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+      color: #fff;
       white-space: nowrap;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 360px) {
+      .phone {
+        padding: 12px;
+      }
+
+      .buttons {
+        gap: 8px;
+      }
+    }
+
+    @media (max-height: 560px) {
+      .phone {
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
+
+      .logo {
+        flex-basis: 56px;
+        width: 56px;
+        height: 56px;
+      }
     }
   </style>
 </head>
