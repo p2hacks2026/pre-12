@@ -3,52 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel = "stylesheet" href = "design.css" >
   <title>タイトル</title>
   <style>
     
-    /*レイアウトが崩れることを防止*/
-    * {
-      box-sizing: border-box;
-    }
-
-    /* PCでは背景をグレーにして、中央にスマホ枠を置く */
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #e5e7eb;
-      font-family: sans-serif;
-    }
-
-    /* スマホ画面に合わせた枠*/
-    @media (min-width: 500px) {
-      .phone {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        max-width: 390px;
-        height: 100vh;
-        height: 100dvh;
-        max-height: 844px;
-        padding: 16px;
-        background: #fff;
-      }
-    }
-
-    /* 左上のロゴ */
-    .logo {
-      display: block;
-      width: 80px;
-      height: 80px;
-    }
-
     /* ロゴの下:横3列、5つなので2行になる */
     .buttons {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);  /* 4列 → 3列 */
-      gap: 12px;                              /* 32px → 12px */
+      grid-template-columns: repeat(3, 1fr);  
+      gap: 12px; 
       margin-top: 16px;
       width: 100%;
     }
@@ -56,7 +19,7 @@
     /* 画像は枠の80%、高さは枠の20% */
     .buttons button {
       min-width: 0;
-      height: 100px;                          /* 134px → 100px(幅に合わせて縮小) */
+      height: 100px;       
       padding: 0 4px;
       font-size: 16px;
       color: #fff;
@@ -72,8 +35,8 @@
     }
   </style>
 </head>
-<body>
 
+<body>
   <div class="phone">
 
     <!-- 左上のロゴイラスト -->
