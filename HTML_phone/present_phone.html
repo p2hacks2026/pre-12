@@ -3,15 +3,69 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel = "stylesheet" href = "design.css" >
   <title>タイトル</title>
   <style>
     
-    /* ロゴの下:横3列、5つなので2行になる */
+    /*レイアウトが崩れることを防止*/
+    * {
+      box-sizing: border-box;
+    }
+
+    /* PCでは背景をグレーにして、中央にスマホ枠を置く */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #e5e7eb;
+      font-family: sans-serif;
+    }
+
+    /* スマホ画面に合わせた枠*/
+    @media (min-width: 500px) {
+      .phone {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 390px;
+        height: 100vh;
+        height: 100dvh;
+        max-height: 844px;
+        padding: 16px;
+        background: #fff;
+      }
+    }
+
+    /* 左上のロゴ */
+    .logo {
+      display: block;
+      width: 80px;
+      height: 80px;
+    }
+
+    .page-header {
+      display: flex;
+      flex-shrink: 0;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-return {
+      margin-top: 4px;
+      color: #4a90d9;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    /* ロゴの下:横3列。4つ目以降は次の行の左端から並ぶ */
     .buttons {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);  
-      gap: 12px; 
+      grid-template-columns: repeat(3, 1fr);  /* 4列 → 3列 */
+      gap: 12px;                              /* 32px → 12px */
       margin-top: 16px;
       width: 100%;
     }
@@ -19,7 +73,7 @@
     /* 画像は枠の80%、高さは枠の20% */
     .buttons button {
       min-width: 0;
-      height: 100px;       
+      height: 100px;
       padding: 0 4px;
       font-size: 16px;
       color: #fff;
@@ -33,31 +87,46 @@
     .buttons button:hover {
       filter: brightness(0.85);
     }
+
+    .save-toast {
+      position: fixed;
+      z-index: 20;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 16px;
+      color: #fff;
+      background: #4a90d9;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+      white-space: nowrap;
+    }
   </style>
 </head>
-
 <body>
+
   <div class="phone">
 
     <!-- 左上のロゴイラスト -->
-    <svg class="logo" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="40" cy="40" r="36" fill="#4a90d9"/>
-      <polygon points="40,16 48,34 66,36 52,48 56,66 40,57 24,66 28,48 14,36 32,34" fill="#ffffff"/>
-    </svg>
+    <header class="page-header">
+      <svg class="logo" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="40" r="36" fill="#4a90d9"/>
+        <polygon points="40,16 48,34 66,36 52,48 56,66 40,57 24,66 28,48 14,36 32,34" fill="#ffffff"/>
+      </svg>
+      <a class="title-return" href="home.html">タイトルに戻る</a>
+      <a class="title-return" href="me_town.html">広場へ</a>     <!-- 追加 -->
+    </header>
 
-    <!-- ロゴの下にボタン5つ(横最大3つ、2行) -->
-     <form action="present_detail.html" method="get">
-
-      <div class="buttons">
-        <button type="submit" name = "photo" value="bulb.png" style="background-image: url(bulb.png)"></button>
-        <button type="submit" name = "photo" value="sample3.PNG" style="background-image: url(sample3.PNG)"></button>
-        <button type="submit" name = "photo" value="sample2.PNG" style="background-image: url(sample2.PNG)"></button>
-        <button type="submit" name = "photo" value="sample1.PNG" style="background-image: url(sample1.PNG)"></button>
-      </div>
-
-    </form>
+    <!-- 保存した切り抜き画像を3列で順に並べる -->
+    <p id="galleryMessage" hidden></p>
+    <div class="buttons" id="photoGrid" aria-label="切り抜いた写真"></div>
 
   </div>
+
+  <p class="save-toast" id="saveToast" role="status" hidden>保存しました！</p>
+
+  <script src="js/photo-store.js" defer></script>
+  <script src="js/present-phone.js" defer></script>
 
 </body>
 </html>
