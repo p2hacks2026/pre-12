@@ -115,6 +115,57 @@
   text-align: center;
 }
 
+.photo-fields {
+  display: grid;
+  width: 100%;
+  flex: 0 0 auto;
+  gap: 8px;
+  margin: 0 0 4px;
+}
+
+.photo-field-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: #26364a;
+  font-size: 15px;
+}
+
+.photo-field-row input {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  color: #26364a;
+  font: inherit;
+}
+
+.photo-field-row input:focus {
+  outline: 2px solid #9fc7ee;
+  outline-offset: 1px;
+}
+
+.photo-field-row input[readonly] {
+  background: #f3f4f6;
+  color: #596b80;
+}
+
+.name-save-status {
+  min-height: 1em;
+  margin: 0;
+  color: #596b80;
+  font-size: 12px;
+}
+
+.name-save-status[data-state="error"] {
+  color: #b3261e;
+}
+
 .delete-modal {
   position: fixed;
   z-index: 1000;
@@ -186,9 +237,17 @@
     <p class="detail-status" id="detailStatus" role="status" hidden></p>
     <img id="result" class="main-image" alt="切り抜いた画像" role="button" tabindex="0" aria-label="タップして元画像に切り替え">
 
-    名前：
-    <br>
-    誕生日：
+    <div class="photo-fields" id="photoFields" hidden>
+      <p class="photo-field-row">
+        <label for="photoName">名前：</label>
+        <input id="photoName" type="text" maxlength="40" autocomplete="name" placeholder="名前を入力">
+      </p>
+      <p class="photo-field-row">
+        <label for="photoBirthday">誕生日：</label>
+        <input id="photoBirthday" type="text" readonly aria-label="画像作成日">
+      </p>
+      <p class="name-save-status" id="nameSaveStatus" role="status" aria-live="polite"></p>
+    </div>
 
     <!-- 画面下のボタン -->
     <div class="actions">
