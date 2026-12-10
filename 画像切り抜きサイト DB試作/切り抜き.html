@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#ffffff">
+
+    <title>Photo Cropper</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ヘッダー -->
+    <header class="header">
+        <h1>Photo Cropper</h1>
+    </header>
+
+
+    <main class="container">
+
+        <!-- ================================= -->
+        <!-- 編集画面 -->
+        <!-- ================================= -->
+
+        <div id="editor-view">
+
+            <!-- プレビュー -->
+            <section class="preview-section">
+
+                <div class="preview-header">
+                    <h2>プレビュー</h2>
+                </div>
+
+                <div class="preview-area">
+                    <canvas
+                        id="preview-canvas"
+                        width="400"
+                        height="400">
+                    </canvas>
+                </div>
+
+                <p class="preview-description">
+                    写真を読み込むとここに表示されます
+                </p>
+
+            </section>
+
+
+            <!-- 調整エリア開閉ボタン -->
+            <button
+                id="toggle-adjustment"
+                type="button"
+                aria-expanded="true"
+                aria-controls="adjustment-panel">
+
+                <span id="toggle-icon">▼</span>
+                写真・切り抜き調整
+
+            </button>
+
+
+            <!-- 収納する調整エリア -->
+            <div id="adjustment-panel">
+
+                <!-- 画像読み込み -->
+                <section class="upload-section">
+
+                    <input
+                        type="file"
+                        id="image-input"
+                        accept="image/*"
+                        hidden
+                    >
+
+                    <label for="image-input" id="upload-button">
+                        ＋ 写真を選択
+                    </label>
+
+                </section>
+
+
+                <!-- 切り抜き調整 -->
+                <section class="clip-adjust-section">
+
+                    <h2>切り抜き調整</h2>
+
+                    <div class="zoom-control">
+
+                        <label for="clip-zoom-range">
+                            マスクの拡大・縮小
+                        </label>
+
+                        <input
+                            type="range"
+                            id="clip-zoom-range"
+                            min="0.1"
+                            max="2"
+                            step="0.1"
+                            value="1"
+                        >
+
+                    </div>
+
+                    <button id="reset-button" type="button">
+                        調整をリセット
+                    </button>
+
+                </section>
+
+            </div>
+
+
+            <!-- 決定・プレビュー -->
+            <section class="export-section">
+
+                <button id="preview-button" type="button">
+                    決定・プレビュー
+                </button>
+
+            </section>
+
+        </div>
+
+
+        <!-- ================================= -->
+        <!-- 完成プレビュー画面 -->
+        <!-- ================================= -->
+
+        <div id="result-view" hidden>
+
+            <section class="result-section">
+
+                <h2>切り抜き完成</h2>
+
+                <div class="result-area">
+
+                    <canvas id="result-canvas"></canvas>
+
+                </div>
+
+                <p class="result-description">
+                    切り抜き結果を確認してください
+                </p>
+
+
+                <!-- PNG保存・編集に戻る -->
+                <div class="result-buttons">
+
+                    <button id="download-button" type="button">
+                        PNGで保存
+                    </button>
+
+                    <button id="back-button" type="button">
+                        戻って編集
+                    </button>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <!-- フッター -->
+    <footer class="footer">
+        <p>Photo Cropper</p>
+    </footer>
+
+
+    <script src="main.js"></script>
+
+</body>
+
+</html>
