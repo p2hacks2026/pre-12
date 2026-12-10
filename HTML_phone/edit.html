@@ -2,142 +2,76 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>タイトル</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    /* PCでは背景をグレーにして、中央にスマホ枠を置く */
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #e5e7eb;
-      font-family: sans-serif;
-    }
-
-    /* スマホ画面に合わせた枠*/
-    @media (min-width: 500px) {
-      .phone {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        max-width: 390px;
-        height: 100vh;
-        height: 100dvh;
-        max-height: 844px;
-        padding: 16px;
-        background: #fff;
-      }
-    }
-    
-    /* 左上のロゴ */
-    .logo {
-      display: block;
-      width: 80px;
-      height: 80px;
-      flex-shrink: 0;
-    }
-
-    /* 画像とボタンを中央に縦並び */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 24px;
-    }
-
-    /* 中央の画像 */
-    .main img {
-      display: block;
-      width: 100%;
-      max-width: 100%;
-      height: 40cqh;          /* 55vh → 枠の高さ基準に */
-      object-fit: contain;
-    }
-
-    .buttons {
-      display: flex;
-      flex-direction: row;
-      align-items: stretch;
-      gap: 8px;               /* 幅が狭いので40pxから縮小 */
-      width: 100%;
-    }
-
-    /* 各グループを□で囲む */
-    .group {
-      display: grid;
-      gap: 6px;
-      padding: 8px;
-      border: 2px solid #4a90d9;
-      border-radius: 12px;
-    }
-
-    .group-main {             /* ボタン1〜4 */
-      flex: 4;
-      grid-template-columns: repeat(2, 1fr);  /* 狭いので2×2に */
-      grid-template-rows: repeat(2, 56px);
-    }
-
-    .group-side {             /* 保存・Next */
-      flex: 2;
-      grid-template-columns: 1fr;
-      grid-template-rows: repeat(2, 56px);
-    }
-
-    .buttons button {
-      min-width: 0;
-      padding: 8px 4px;
-      font-size: 14px;
-      color: #fff;
-      background: #4a90d9;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
-    .buttons button:hover {
-      background: #357abd;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>写真を切り抜く</title>
+  <link rel="stylesheet" href="./css/edit.css">
+  <script src="./js/photo-store.js" defer></script>
+  <script src="./js/edit.js" defer></script>
 </head>
 <body>
-
   <div class="phone">
+    <header class="page-header">
+      <svg class="logo" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="40" cy="40" r="36" fill="#4a90d9"/>
+        <polygon points="40,16 48,34 66,36 52,48 56,66 40,57 24,66 28,48 14,36 32,34" fill="#ffffff"/>
+      </svg>
+      <a class="title-return" href="./home.html">タイトルに戻る</a>
+    </header>
 
-    <!-- 左上のロゴイラスト -->
-    <svg class="logo" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="40" cy="40" r="36" fill="#4a90d9"/>
-      <polygon points="40,16 48,34 66,36 52,48 56,66 40,57 24,66 28,48 14,36 32,34" fill="#ffffff"/>
-    </svg>
+    <main class="container">
+      <section id="editor-view" class="screen-view">
+        <section class="preview-section" aria-labelledby="editTitle">
+          <div class="section-heading">
+            <h1 id="editTitle">写真を切り抜く</h1>
+            <p>写真を指で動かして位置を調整できます</p>
+          </div>
+          <div class="preview-area">
+            <canvas id="preview-canvas" width="1070" height="1413" aria-label="切り抜き位置の調整"></canvas>
+          </div>
+          <p class="preview-description" id="preview-description">写真を選択すると、ここに表示されます。</p>
+        </section>
 
-    <div class="main">
-      <!-- 中央の画像(src を自分の画像ファイルに変更してください) -->
-      <img alt="画像"
-           src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='%23e8eef5'/><text x='200' y='155' font-size='24' text-anchor='middle' fill='%237a8aa0' font-family='sans-serif'>ここに画像</text></svg>">
+        <button id="toggle-adjustment" class="section-toggle" type="button" aria-expanded="true" aria-controls="adjustment-panel">
+          <span id="toggle-icon" aria-hidden="true">▼</span>
+          写真・切り抜き調整
+        </button>
 
-      <!-- 画像の下にボタン -->
-      <div class="buttons">
-        <div class="group group-main">
-          <button type="button">削除</button>
-          <button type="button">！</button>
-          <button type="button">！</button>
-          <button type="button">！</button>
+        <div id="adjustment-panel" class="adjustment-panel">
+          <input type="file" id="image-input" accept="image/*" hidden>
+          <label for="image-input" id="upload-button">＋ 写真を選択</label>
+
+          <section class="clip-adjust-section" aria-labelledby="clipAdjustTitle">
+            <h2 id="clipAdjustTitle">切り抜き調整</h2>
+            <div class="zoom-control">
+              <label for="clip-zoom-range">切り抜き範囲の大きさ</label>
+              <input type="range" id="clip-zoom-range" min="0.1" max="2" step="0.1" value="1">
+            </div>
+            <button id="reset-button" class="secondary-button" type="button">調整をリセット</button>
+          </section>
         </div>
-        <div class="group group-side">
-          <button type="button">保存</button>
-          <button type="button">Next！</button>
-        </div>
-      </div>
-    </div>
 
+        <button id="preview-button" class="primary-button" type="button" disabled>決定・プレビュー</button>
+        <p class="edit-status" id="edit-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="result-view" class="screen-view" hidden>
+        <section class="result-section" aria-labelledby="resultTitle">
+          <div class="section-heading">
+            <h1 id="resultTitle">切り抜き完成</h1>
+            <p>画像を確認して保存してください</p>
+          </div>
+          <div class="result-area">
+            <canvas id="result-canvas" width="1070" height="1413" aria-label="切り抜き結果"></canvas>
+          </div>
+          <div class="result-buttons">
+            <button id="save-button" class="primary-button" type="button">保存</button>
+            <button id="back-button" class="secondary-button" type="button">戻って編集</button>
+          </div>
+        </section>
+        <p class="edit-status" id="result-status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
   </div>
-
 </body>
 </html>

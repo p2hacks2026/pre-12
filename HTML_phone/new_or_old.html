@@ -7,6 +7,7 @@
   <title>ページタイトル</title>
   
   <style>
+
     /* ボタンエリア:ロゴの下の残り全部を使う */
     .buttons {
       display: flex;
@@ -43,14 +44,17 @@
   <div class="phone">
 
     <!-- 左上のロゴイラスト -->
-    <svg class="logo" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="40" cy="40" r="36" fill="#4a90d9"/>
-      <polygon points="40,16 48,34 66,36 52,48 56,66 40,57 24,66 28,48 14,36 32,34" fill="#ffffff"/>
-    </svg>
+    <header class="page-header">
+      <svg class="logo" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="40" r="36" fill="#4a90d9"/>
+        <polygon points="40,16 48,34 66,36 52,48 56,66 40,57 24,66 28,48 14,36 32,34" fill="#ffffff"/>
+      </svg>
+      <a class="title-return" href="home.html">タイトルに戻る</a>
+    </header>
 
     <!-- ロゴの下に中央揃えのボタン2つ -->
     <div class="buttons">
-      <a href="camera-page/index.html">カメラで撮影</a>
+
       <a href="edit.html">写真から選ぶ</a>
     </div>
 
