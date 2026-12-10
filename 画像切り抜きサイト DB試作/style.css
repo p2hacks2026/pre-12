@@ -1,0 +1,336 @@
+
+
+/* =================================
+   1. ページ全体
+================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+
+    font-family: sans-serif;
+    text-align: center;
+
+    background-color: #f5f5f5;
+    color: #333333;
+}
+
+
+/* =================================
+   2. ヘッダー
+================================= */
+
+.header {
+    width: 100%;
+    padding: 2px;
+
+    background-color: white;
+}
+
+.header h1 {
+    margin: 5px 0;
+    font-size: 22px;
+}
+
+
+/* =================================
+   3. メインコンテンツ
+================================= */
+
+.container {
+    width: 100%;
+    max-width: 390px;
+
+    margin: 0 auto;
+    padding: 2px;
+}
+
+
+/* =================================
+   4. 各セクション
+================================= */
+
+section {
+    margin: 1px 0;
+    padding: 1px;
+
+    background-color: white;
+    border-radius: 8px;
+}
+
+
+/* =================================
+   5. プレビュー
+================================= */
+
+.preview-area,
+.result-area {
+    display: flex;
+
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+}
+
+#preview-canvas,
+#result-canvas {
+    display: block;
+
+    width: 100%;
+    height: auto;
+}
+
+/* 編集画面のタッチ操作 */
+#preview-canvas {
+    touch-action: none;
+}
+
+.preview-header h2,
+.result-section h2 {
+    margin: 1px 0 3px;
+    font-size: 17px;
+}
+
+.preview-description,
+.result-description {
+    margin: 2px 0;
+    font-size: 12px;
+}
+
+
+/* =================================
+   6. 画像読み込みボタン
+================================= */
+
+#upload-button {
+    display: block;
+
+    padding: 9px;
+    margin: 2px 0;
+
+    background-color: #dddddd;
+    border-radius: 6px;
+
+    cursor: pointer;
+}
+
+
+/* =================================
+   7. 画像調整
+================================= */
+
+.zoom-control {
+    display: flex;
+    flex-direction: column;
+
+    gap: 1px;
+    margin: 2px 0;
+}
+
+.adjust-section,
+.clip-adjust-section {
+    margin: 2px 0;
+    padding: 3px 8px;
+
+    background-color: white;
+    border-radius: 8px;
+}
+
+.adjust-section h2,
+.clip-adjust-section h2 {
+    margin: 0;
+    font-size: 15px;
+}
+
+#clip-zoom-range {
+    width: 100%;
+    margin: 2px 0;
+}
+
+
+/* =================================
+   8. ボタン共通
+================================= */
+
+button {
+    padding: 8px;
+
+    border: none;
+    border-radius: 5px;
+
+    background-color: #dddddd;
+
+    font-size: 15px;
+    cursor: pointer;
+}
+
+
+/* =================================
+   9. 決定・プレビューボタン
+================================= */
+
+#preview-button {
+    width: 100%;
+    padding: 11px;
+
+    background-color: #333333;
+    color: white;
+}
+
+
+/* =================================
+   10. 調整エリアの開閉
+================================= */
+
+#toggle-adjustment {
+    display: block;
+
+    width: 100%;
+    padding: 9px;
+
+    margin: 3px 0;
+
+    background-color: #eeeeee;
+    color: #333333;
+
+    border-radius: 7px;
+
+    font-size: 14px;
+    text-align: left;
+}
+
+/* 三角形 */
+#toggle-icon {
+    display: inline-block;
+
+    width: 22px;
+
+    text-align: center;
+}
+
+/* 収納エリア */
+#adjustment-panel {
+    overflow: hidden;
+}
+
+#adjustment-panel[hidden] {
+    display: none !important;
+}
+
+
+/* =================================
+   11. 完成プレビュー
+================================= */
+
+.result-section {
+    text-align: center;
+}
+
+/* 透明部分を示す市松模様 */
+.result-area {
+    background-color: #ffffff;
+
+    background-image:
+        repeating-conic-gradient(
+            #dddddd 0% 25%,
+            #ffffff 0% 50%
+        );
+
+    background-size: 20px 20px;
+
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+
+    overflow: hidden;
+}
+
+
+/* =================================
+   12. 完成画面のボタン横並び
+================================= */
+
+.result-buttons {
+    display: flex;
+
+    gap: 8px;
+
+    width: 100%;
+    margin: 8px 0;
+}
+
+.result-buttons button {
+    flex: 1;
+
+    width: auto;
+    min-width: 0;
+
+    padding: 12px 4px;
+
+    font-size: 14px;
+}
+
+/* PNG保存 */
+#download-button {
+    background-color: #333333;
+    color: white;
+}
+
+/* 戻って編集 */
+#back-button {
+    background-color: #dddddd;
+    color: #333333;
+}
+
+
+/* =================================
+   13. フッター
+================================= */
+
+.footer {
+    padding: 3px;
+
+    color: #888888;
+    font-size: 12px;
+}
+
+.footer p {
+    margin: 2px;
+}
+
+
+/* =================================
+   14. 非表示設定
+================================= */
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* =================================
+   15. スマートフォン向け
+================================= */
+
+@media (max-width: 480px) {
+
+    .container {
+        padding: 2px;
+    }
+
+    .preview-area,
+    .result-area {
+        max-width: 340px;
+    }
+
+    .result-buttons button {
+        font-size: 14px;
+    }
+
+}
