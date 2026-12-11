@@ -366,7 +366,7 @@ button {
   margin-bottom: 19px;
 }
 
-/* 「タイトルに戻る」を二重線のすぐ下に重ねて置く */
+/* 「ホームに戻る」を二重線のすぐ下に重ねて置く */
 .phone .page-header {
   flex: 0 0 auto;
 }

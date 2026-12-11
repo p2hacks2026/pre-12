@@ -121,6 +121,7 @@ const clipPath = createCutoutPath();
 
 let photo = null;
 let originalImageDataUrl = "";
+let adjustedImageDataUrl = "";
 let cutoutCreatedAt = null;
 
 // マスクの拡大率
@@ -167,6 +168,7 @@ function applyImageDataUrl(imageDataUrl) {
     newPhoto.onload = () => {
         photo = newPhoto;
         originalImageDataUrl = imageDataUrl;
+        adjustedImageDataUrl = "";
         cutoutCreatedAt = null;
         resetAdjustment();
         previewButton.disabled = false;
@@ -377,6 +379,15 @@ function createResult() {
 
     resultCtx.restore();
 
+}
+
+function createAdjustedPhotoSnapshot() {
+    const adjustedCanvas = document.createElement("canvas");
+    adjustedCanvas.width = CANVAS_WIDTH;
+    adjustedCanvas.height = CANVAS_HEIGHT;
+    const adjustedContext = adjustedCanvas.getContext("2d");
+    drawPhoto(adjustedContext);
+    return adjustedCanvas.toDataURL("image/png");
 }
 
 
@@ -646,6 +657,7 @@ previewButton.addEventListener("click", () => {
     }
 
     createResult();
+    adjustedImageDataUrl = createAdjustedPhotoSnapshot();
     cutoutCreatedAt = new Date();
     showStatus("", null, resultStatus);
 
@@ -699,7 +711,7 @@ async function saveCutoutToGallery() {
 
         const record = await window.PhotoStore.savePair({
             cutoutImage: getCutoutImage(),
-            originalImage: originalImageDataUrl,
+            originalImage: adjustedImageDataUrl || originalImageDataUrl,
             birthday: formatJapaneseDate(cutoutCreatedAt || new Date())
         });
 

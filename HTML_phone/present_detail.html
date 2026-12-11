@@ -32,6 +32,25 @@
       background: #357abd;
     }
 
+    .detail-header.buttons {
+      gap: 8px;
+    }
+
+    .town-button:disabled {
+      opacity: 0.42;
+      filter: grayscale(1);
+      cursor: not-allowed;
+    }
+
+    .town-status {
+      flex: 0 0 auto;
+      min-height: 1em;
+      margin: 0 0 2px;
+      color: #596b80;
+      font-size: 12px;
+      text-align: right;
+    }
+
     .detail-status {
       flex: 0 0 auto;
       margin: 4px 0;
@@ -292,6 +311,10 @@
       cursor: pointer;
     }
 
+    .phone .detail-header .town-button:disabled {
+      cursor: not-allowed;
+    }
+
   </style>
 </head>
 <body>
@@ -299,9 +322,9 @@
   <div class="phone">
 
     
-    <!-- ロゴ・タイトル-->
+    <!-- ロゴ・ホーム-->
     <img class="logo" src="./image/logo.png" alt="ロゴ" >
-    <h1 class="page-title">タイトル</h1>
+    <h1 class="page-title">ホーム</h1>
 
     <!-- 背景の装飾 -->
     <div class="two_line"></div>
