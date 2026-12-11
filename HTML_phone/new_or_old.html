@@ -3,11 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
-
   <title>ページタイトル</title>
+  
   <style>
-
     * {
       box-sizing: border-box;
     }
@@ -65,46 +63,45 @@
     /* ボタンエリア:ロゴの下の残り全部を使う */
     .buttons {
       display: flex;
-      flex-shrink: 0;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      flex: 1;                     /* 残りの高さを使う */
+      min-height: 0;               /* はみ出し防止に必須 */
+      margin-top: 16px;
     }
 
-    .title-return {
-      margin-top: 4px;
-      color: #4a90d9;
-      font-size: 14px;
-      font-weight: 700;
+    /* 2つのボタンで残りの高さを均等に分ける */
+    .buttons a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;                     /* 高さを均等に分配 */
+      min-height: 0;
+      width: 80%;                  /* 枠の幅の80% */
+      font-size: 24px;
+      color: #fff;
+      background: #4a90d9;
+      border-radius: 8px;
       text-decoration: none;
-      white-space: nowrap;
     }
 
-    
+    .buttons a:hover {
+      background: #357abd;
+    }
   </style>
 </head>
 
 <body>
 
-
   <div class="phone">
 
-
-  <div class="phone">
-    
     <!-- 左上のロゴイラスト -->
-    <img class="logo" src="./image/logo.png" alt="ロゴ" >
-
-    <!-- 背景の装飾 -->
-    <div class="two_line"></div>
-    <div class="circle-yellow-large"></div>
-    <div class="circle-yellow-small"></div>
-    <div class="circle-blue"></div>
-
-    <br>
-
-    <!--「タイトルに戻る」ボタン-->
     <header class="page-header">
+      <svg class="logo" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="40" r="36" fill="#4a90d9"/>
+        <polygon points="40,16 48,34 66,36 52,48 56,66 40,57 24,66 28,48 14,36 32,34" fill="#ffffff"/>
+      </svg>
       <a class="title-return" href="home.html">タイトルに戻る</a>
     </header>
 
@@ -112,7 +109,6 @@
     <div class="buttons">
       <a href="camera.html">カメラで撮影</a>
       <a href="edit.html">写真から選ぶ</a>
-
     </div>
 
   </div>
