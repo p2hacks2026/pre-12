@@ -3,46 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ページタイトル</title>
-  
+  <link rel = "stylesheet" href = "./css/layout.css" >
+  <title>選択画面</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    /* PCでは背景をグレーにして、中央にスマホ枠を置く */
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #e5e7eb;
-      font-family: sans-serif;
-    }
-
-    /* 白い長方形の枠(スマホでもPCでも共通) */
-    .phone {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      max-width: 390px;
-      height: 100vh;
-      height: 100dvh;
-      max-height: 844px;
-      padding: 16px;
-      background: #fff;
-      overflow: hidden;            /* 念のため、はみ出しを隠す */
-    }
-
-    /* 左上のロゴ */
-    .logo {
-      display: block;
-      flex-shrink: 0;              /* ロゴが縮まないように */
-      width: 80px;
-      height: 80px;
-    }
-
+  
     .page-header {
       display: flex;
       flex-shrink: 0;
@@ -60,55 +24,37 @@
       white-space: nowrap;
     }
 
-    /* ボタンエリア:ロゴの下の残り全部を使う */
-    .buttons {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 24px;
-      flex: 1;                     /* 残りの高さを使う */
-      min-height: 0;               /* はみ出し防止に必須 */
-      margin-top: 16px;
-    }
-
-    /* 2つのボタンで残りの高さを均等に分ける */
-    .buttons a {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex: 1;                     /* 高さを均等に分配 */
-      min-height: 0;
-      width: 80%;                  /* 枠の幅の80% */
-      font-size: 24px;
-      color: #fff;
-      background: #4a90d9;
-      border-radius: 8px;
-      text-decoration: none;
-    }
-
-    .buttons a:hover {
-      background: #357abd;
-    }
+    
   </style>
 </head>
 
 <body>
 
   <div class="phone">
+    
+    <!-- ロゴ・タイトル-->
+    <img class="logo" src="./image/logo.png" alt="ロゴ" >
+    <h1 class="page-title">タイトル</h1>
 
-    <!-- 左上のロゴイラスト -->
+    <!-- 背景の装飾 -->
+    <div class="two_line"></div>
+    <div class="circle-yellow-large"></div>
+    <div class="circle-yellow-small"></div>
+    <div class="circle-blue"></div>
+
+    <br>
+
+    <!--「タイトルに戻る」ボタン-->
     <header class="page-header">
-      <svg class="logo" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="40" cy="40" r="36" fill="#4a90d9"/>
-        <polygon points="40,16 48,34 66,36 52,48 56,66 40,57 24,66 28,48 14,36 32,34" fill="#ffffff"/>
-      </svg>
       <a class="title-return" href="home.html">タイトルに戻る</a>
     </header>
 
-    <!-- ロゴの下に中央揃えのボタン2つ -->
+    <br><br><br>
+
+    <!-- 選択 -->
     <div class="buttons">
-      <a href="camera.html">カメラで撮影</a>
-      <a href="edit.html">写真から選ぶ</a>
+      <a class="btn frame1" href="camera.html" >カメラで撮影</a>
+      <a class="btn frame1" href="edit.html" >写真から選ぶ</a>
     </div>
 
   </div>

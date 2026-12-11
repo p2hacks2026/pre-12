@@ -6,19 +6,28 @@
   <meta name="theme-color" content="#ffffff">
   <title>写真を切り抜く</title>
   <link rel="stylesheet" href="./css/edit.css">
+  <link rel="stylesheet" href="./css/layout.css">
   <script src="./js/photo-store.js" defer></script>
   <script src="./js/edit.js" defer></script>
 </head>
+
 <body>
+  <!--スマホのサイズを基準とする-->
   <div class="phone">
+
+    <!-- ロゴ・タイトル-->
+    <img class="logo" src="./image/logo.png" alt="ロゴ" >
+    <h1 class="page-title">タイトル</h1>
+
+    <!-- 背景の装飾 -->
+    <div class="two_line"></div>
+
+    <!--「タイトルに戻る」ボタン-->
     <header class="page-header">
-      <svg class="logo" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <circle cx="40" cy="40" r="36" fill="#4a90d9"/>
-        <polygon points="40,16 48,34 66,36 52,48 56,66 40,57 24,66 28,48 14,36 32,34" fill="#ffffff"/>
-      </svg>
-      <a class="title-return" href="./home.html">タイトルに戻る</a>
+      <a class="title-return" href="home.html">タイトルに戻る</a>
     </header>
 
+    <!-- 切り抜き編集画面 -->
     <main class="container">
       <section id="editor-view" class="screen-view">
         <section class="preview-section" aria-labelledby="editTitle">

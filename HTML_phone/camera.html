@@ -4,53 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#e5e7eb">
+  <link rel="stylesheet" href="./css/layout.css">
   <title>カメラで撮影</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-    }
-
-    body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #e5e7eb;
-      font-family: sans-serif;
-    }
-
-    .phone {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      max-width: 390px;
-      height: 100vh;
-      height: 100dvh;
-      max-height: 844px;
-      padding: 16px;
-      overflow: hidden;
-      background: #fff;
-    }
-
-    .logo {
-      display: block;
-      width: 80px;
-      height: 80px;
-      flex: 0 0 80px;
+    /* 中身を背景の円より手前に表示する */
+    .camera-header,
+    .camera-prompt,
+    .preview-frame,
+    .status-message {
+      position: relative;
+      z-index: 1;
     }
 
     .camera-header {
       display: flex;
-      flex: 0 0 80px;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
+      flex: 0 0 auto;
+      justify-content: flex-end;
     }
 
     .title-return {
@@ -72,7 +41,6 @@
     }
 
     .preview-frame {
-      position: relative;
       display: grid;
       min-height: 0;
       flex: 1 1 auto;
@@ -151,33 +119,39 @@
       opacity: 1;
     }
 
-    .controls {
-      display: grid;
+    /* layout.css の縦並びを横並びに上書き */
+    .buttons.controls {
       flex: 0 0 auto;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      flex-direction: row;
+      gap: 4px;
       margin-top: 12px;
     }
 
-    .controls button {
+    /* 2つのボタンを同じ幅にする */
+    .controls .btn {
+      flex: 1 1 0;
+      width: auto;
       min-width: 0;
-      height: 52px;
-      padding: 8px;
+      min-height: 90px;
+      padding: 16px 8px;
       border: none;
-      border-radius: 8px;
-      background: #4a90d9;
-      color: #fff;
-      font: inherit;
-      font-size: 15px;
-      font-weight: 700;
+      background-color: transparent;
+      font-family: inherit;
+      font-size: 17px;
       cursor: pointer;
     }
 
-    .controls button:hover:not(:disabled) {
-      background: #357abd;
+    /*frame1のサイズ*/
+    .controls .frame1 {
+      background-size: 115% 200%;
     }
 
-    .controls button:disabled {
+    /*frame2のサイズ*/
+    .controls .frame2 {
+      background-size: 115% 200%;  /* 大きくすると枠が縦に伸びる */
+    }
+
+    .controls .btn:disabled {
       cursor: not-allowed;
       opacity: 0.5;
     }
@@ -203,17 +177,29 @@
   <script src="./js/photo-store.js" defer></script>
   <script src="./js/camera-app.js" defer></script>
 </head>
+
 <body>
+
   <main class="phone">
-    <header class="camera-header">
-      <svg class="logo" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <circle cx="40" cy="40" r="36" fill="#4a90d9"/>
-        <polygon points="40,16 48,34 66,36 52,48 56,66 40,57 24,66 28,48 14,36 32,34" fill="#ffffff"/>
-      </svg>
-      <a class="title-return" href="./home.html">タイトルに戻る</a>
+
+    <!-- ロゴ・タイトル-->
+    <img class="logo" src="./image/logo.png" alt="ロゴ" >
+    <h1 class="page-title">タイトル</h1>
+
+    <!-- 背景の装飾 -->
+    <div class="two_line"></div>
+    <div class="circle-yellow-large"></div>
+    <div class="circle-yellow-small"></div>
+    <div class="circle-blue"></div>
+
+    <!--「タイトルに戻る」ボタン-->
+    <header class="page-header">
+      <a class="title-return" href="home.html">タイトルに戻る</a>
     </header>
+
     <p class="camera-prompt">顔を見つけよう！</p>
 
+    <!--カメラを起動して、写真を撮る-->
     <section class="preview-frame" id="previewFrame" aria-label="カメラの撮影画面">
       <video id="cameraVideo" autoplay playsinline muted aria-label="カメラ映像"></video>
       <img class="preview-capture" id="capturedPhoto" alt="切り抜きプレビュー" hidden>
@@ -224,12 +210,14 @@
       <svg class="preview-overlay" id="cameraOverlay" viewBox="0 0 400 600" preserveAspectRatio="none" aria-hidden="true"></svg>
     </section>
 
-    <div class="controls">
-      <button id="startCameraButton" type="button">カメラを起動する</button>
-      <button id="takePhotoButton" type="button" disabled>写真を撮る</button>
+    <!--カメラの起動・撮影用のボタン-->
+    <div class="buttons controls">
+      <button class="btn frame1" id="startCameraButton" type="button">カメラを起動する</button>
+      <button class="btn frame2" id="takePhotoButton" type="button" disabled>写真を撮る</button>
     </div>
     <p class="status-message" id="cameraStatus" role="status" aria-live="polite">カメラは停止中です。</p>
   </main>
+
   <canvas id="photoCanvas" hidden></canvas>
 </body>
 </html>

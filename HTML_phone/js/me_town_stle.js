@@ -58,8 +58,18 @@ function getAllPhotos() {
 const hitContext = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
 hitContext.canvas.width = hitContext.canvas.height = 1;
 
+let frontImage = null; // 一番前に出している人型
+
+// 指定した人型を一番前に出す(nullなら元の順番に戻すだけ)
+function bringToFront(img) {
+  if (frontImage) frontImage.style.zIndex = ""; // 前の人型を元に戻す
+  frontImage = img;
+  if (img) img.style.zIndex = "1";
+}
+
 function findImage(x, y) {
   const images = Array.from(document.querySelectorAll("#stage img")).reverse(); // 手前から調べる
+  if (frontImage) images.unshift(frontImage); // 一番前に出ている人型を最初に調べる
   return images.find(function (img) {
     const rect = img.getBoundingClientRect();
     if (!img.complete || x < rect.left || x >= rect.right || y < rect.top || y >= rect.bottom) return false;
@@ -89,16 +99,41 @@ function jump(img) {
 const screenArea = document.querySelector(".phone");
 const infoBox = document.getElementById("infoBox");
 
-// 人型のすぐ横に□を出す
-function showBox(img, x) {
+let boxRequest = 0; // 最後のクリックを見分ける番号
+
+function hideBox() {
+  boxRequest++;
+  infoBox.hidden = true;
+}
+
+// 人型のすぐ横に吹き出しを出す
+async function showBox(img, x) {
+  hideBox();
+  const request = boxRequest;
   const area = screenArea.getBoundingClientRect();
-  const rect = img.getBoundingClientRect();
+  const rect = img.getBoundingClientRect(); // 跳ねる前の位置を覚える
+
+  let record;
+  try {
+    record = await window.PhotoStore.getById(img.dataset.id);
+  } catch (error) {
+    console.error(error);
+  }
+  if (request !== boxRequest) return; // 別の場所がクリックされていたら中止
+
+  const nameText = document.createElement("p");
+  nameText.textContent = "名前：" + ((record && record.name) || "未入力");
+  const birthdayText = document.createElement("p");
+  birthdayText.textContent = "誕生日：" + ((record && record.birthday) || "不明");
+  infoBox.replaceChildren(nameText, birthdayText);
   infoBox.hidden = false;
 
   const isRight = x - area.left > area.width / 2;
+  infoBox.className = isRight ? "tail-right" : "tail-left"; // しっぽを人型の側に向ける
+
   const center = rect.left + rect.width / 2 - area.left;
-  const half = rect.width * 0.175; // 人型の幅の半分(切り抜き幅140/400の半分)
-  const gap = 8;                   // 人型と□のすき間
+  const half = rect.width * 0.175; // 人型の幅の半分
+  const gap = 14;                  // しっぽの分のすき間
   const left = isRight ? center - half - gap - infoBox.offsetWidth : center + half + gap;
   const top = rect.top + rect.height / 2 - area.top - infoBox.offsetHeight / 2;
 
@@ -108,17 +143,19 @@ function showBox(img, x) {
 }
 
 screenArea.addEventListener("click", function (e) {
-  if (e.target.closest(".btn, .logo, #infoBox")) return; // ボタン・ロゴ・□を優先
+  if (e.target.closest(".btn, .logo, .title-return, #infoBox")) return; // ボタンなどを優先
   const img = findImage(e.clientX, e.clientY);
   if (!img) {
-    infoBox.hidden = true; // 何もない所をクリックしたら消す
+    hideBox();          // 何もない所をクリックしたら消す
+    bringToFront(null); // 重なり順を元に戻す
     return;
   }
+  bringToFront(img);    // クリックした人型を一番前へ
   jump(img);
   showBox(img, e.clientX);
 });
 
 // 人型の上だけカーソルを指の形にする
 screenArea.addEventListener("pointermove", function (e) {
-  screenArea.style.cursor = !e.target.closest(".btn, .logo, #infoBox") && findImage(e.clientX, e.clientY) ? "pointer" : "";
+  screenArea.style.cursor = !e.target.closest(".btn, .logo, .title-return, #infoBox") && findImage(e.clientX, e.clientY) ? "pointer" : "";
 });
