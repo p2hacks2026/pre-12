@@ -1,16 +1,14 @@
-/*レイアウトが崩れないように設定*/
+/* Preserve the collection page's original phone layout and styling. */
 * {
   box-sizing: border-box;
 }
 
-/*全体の高さを固定*/
 html,
 body {
   height: 100%;
   margin: 0;
 }
 
-/*背景：グレー　,中央ぞろえ*/
 body {
   display: flex;
   justify-content: center;
@@ -19,7 +17,6 @@ body {
   font-family: sans-serif;
 }
 
-/*メイン部分のサイズをスマホのサイズで調整*/
 .phone {
   width: 100%;
   max-width: 390px;
@@ -30,7 +27,6 @@ body {
   overflow-y: auto;
 }
 
-/*ロゴを表示*/
 .logo {
   display: block;
   width: 80px;
