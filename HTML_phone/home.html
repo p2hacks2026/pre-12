@@ -3,91 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link rel = "stylesheet" href = "./css/layout.css" >
+
+
   <title>タイトル</title>
-
-  <style>
-    /*レイアウトが崩れることを防止*/
-    * {
-      box-sizing: border-box;
-    }
-
-    /* 画面全体の高さに固定する */
-    html,
-    body {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-    }
-
-    /* 背景はグレー。白い長方形を中央に置く */
-    body {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      background: #e5e7eb;
-      font-family: sans-serif;
-    }
-
-    /* 枠代わりの白い長方形。中身を縦に並べる */
-    .phone {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      max-width: 390px;
-      height: 100vh;
-      height: 100dvh;
-      max-height: 844px;
-      padding: 16px;
-      background: #fff;
-      overflow: hidden;
-    }
-
-    /* 左上のロゴ */
-    .logo {
-      display: block;
-      width: 80px;
-      height: 80px;
-      flex-shrink: 0;
-      margin-bottom: 16px;
-    }
-
-    /* ボタン全体：ロゴの下の残りの高さだけを使う */
-    .buttons {
-      flex: 1 1 auto;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-    }
-
-    /* ボタンの幅は枠の80%、高さは残りを2等分 */
-    .buttons .btn {
-      flex: 1 1 0;
-      min-height: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 80%;
-      font-size: 16px;
-      color: #fff;
-      background: #4a90d9;
-      border-radius: 8px;
-      text-decoration: none;
-    }
-
-    /*ボタンの上にカーソルがあるとき、背景色を変える*/
-    .buttons .btn:hover {
-      background: #357abd;
-    }
-  </style>
+  
 </head>
 
 <body>
-
+  <!--スマホのサイズを基準とする-->
   <div class="phone">
 
     <!-- 左上のロゴイラスト -->
@@ -98,9 +23,11 @@
 
     <!-- ロゴの下に中央揃えのボタン -->
     <div class="buttons">
-      <a class="btn" href="new_or_old.html">新しく作品を作成</a>
-      <a class="btn" href="present_phone.html">作品展示場</a>
-      <a class="btn" href="me_town.html">顔が集まる街を見る</a>
+
+        <a class="btn frame1" href="new_or_old.html" >作品を作成</a>
+        <a class="btn frame1" href="present_phone.html">作品展示場</a>
+        <a class="btn frame2" href="me_town.html">顔が集まる街を見る</a>
+
     </div>
 
   </div>
