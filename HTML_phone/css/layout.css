@@ -116,7 +116,7 @@ body {
       margin-bottom: 10px;
     }
 
-/* ロゴの隣のタイトル */
+/* ロゴの隣のページ名 */
 .page-title {
   position: absolute;
   top: 1px;            /* ロゴの上端の位置 */
@@ -131,7 +131,7 @@ body {
   z-index: 1;
 }
 
-/* タイトルに戻る */
+/* ホームに戻る */
 .phone .title-return {
   position: absolute;
   top: 1px;            /* ロゴの上端の位置 */
