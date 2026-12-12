@@ -1,4 +1,6 @@
 # P2HACKS2025 アピールシート
+<img width="2048" height="2048" alt="logo" src="https://github.com/user-attachments/assets/13ea1598-72f1-4cb5-9b19-b4e49a0cbd13" />
+ミタテ
 
 ## プロダクト名
 ここにはプロダクト名を書きます。ロゴなどがあれば、それを貼ってもよいです。読み仮名もあると親切です。
