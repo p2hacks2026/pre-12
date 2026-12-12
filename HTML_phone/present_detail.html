@@ -1,376 +1,115 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel = "stylesheet" href = "./css/layout.css" >
   <title>詳細</title>
+  <link rel="stylesheet" href="./css/layout.css">
   <style>
-
-    .detail-header {
-      display: flex;
-      flex: 0 0 auto;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .delete-button {
-      min-width: 76px;
-      height: 40px;
-      padding: 0 12px;
-      border: none;
-      border-radius: 8px;
-      background: #4a90d9;
-      color: #fff;
-      font-size: 14px;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .delete-button:hover {
-      background: #357abd;
-    }
-
-    .detail-header.buttons {
-      gap: 8px;
-    }
-
-    .town-button:disabled {
-      opacity: 0.42;
-      filter: grayscale(1);
-      cursor: not-allowed;
-    }
-
-    .town-status {
-      flex: 0 0 auto;
-      min-height: 1em;
-      margin: 0 0 2px;
-      color: #596b80;
-      font-size: 12px;
-      text-align: right;
-    }
-
-    .detail-status {
-      flex: 0 0 auto;
-      margin: 4px 0;
-      color: #b3261e;
-      text-align: center;
-    }
-
-    .main-image {
-      display: block;
-      flex: 1 1 0;
-      width: 100%;
-      height: 0;
-      min-width: 0;
-      min-height: 0;
-      max-width: 100%;
-      margin: 8px auto;
-      border-radius: 12px;
-      background: #d1d5db;
-      object-fit: contain;
-      cursor: pointer;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .actions {
-      display: grid;
-      flex: 0 0 auto;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 12px;
-      margin-top: auto;
-    }
-
-    .actions button,
-    .actions .btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 0;
-      height: 52px;
-      border: none;
-      border-radius: 8px;
-      background: #4a90d9;
-      color: #fff;
-      font-size: 16px;
-      cursor: pointer;
-      text-decoration: none;
-      touch-action: manipulation;
-    }
-
-    .actions button:hover,
-    .actions .btn:hover {
-      filter: brightness(0.85);
-    }
-
-    .detail-status {
-      margin: 4px 0;
-      color: #b3261e;
-      text-align: center;
-    }
-
-    .photo-fields {
-      display: grid;
-      flex: 0 0 auto;
-      gap: 8px;
-      width: 100%;
-      margin: 0 0 4px;
-    }
-
-    .photo-field-row {
-      display: grid;
-      grid-template-columns: 76px minmax(0, 1fr);
-      align-items: center;
-      gap: 8px;
-      margin: 0;
-      color: #26364a;
-      font-size: 15px;
-    }
-
-    .photo-field-row input {
-      width: 100%;
-      min-width: 0;
-      height: 36px;
-      padding: 6px 10px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      background: #fff;
-      color: #26364a;
-      font: inherit;
-    }
-
-    .photo-field-row input:focus {
-      outline: 2px solid #9fc7ee;
-      outline-offset: 1px;
-    }
-
-    .photo-field-row input[readonly] {
-      background: #f3f4f6;
-      color: #596b80;
-    }
-
-    .name-save-status {
-      min-height: 1em;
-      margin: 0;
-      color: #596b80;
-      font-size: 12px;
-    }
-
-    .name-save-status[data-state="error"] {
-      color: #b3261e;
-    }
-
-    .delete-modal {
-      position: fixed;
-      z-index: 1000;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      background: rgba(0, 0, 0, 0.38);
-    }
-
-    .delete-panel {
-      width: min(100%, 300px);
-      padding: 24px;
-      border-radius: 12px;
-      background: #fff;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
-      text-align: center;
-    }
-
-    .delete-panel p {
-      margin: 0 0 18px;
-      font-size: 18px;
-    }
-
-    .delete-panel #deleteError {
-      color: #b3261e;
-      font-size: 14px;
-    }
-
-    .delete-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .delete-actions button {
-      height: 44px;
-      border: 0;
-      border-radius: 8px;
-      background: #4a90d9;
-      color: #fff;
-      font: inherit;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .delete-actions button:last-child {
-      background: #6b7f94;
-    }
-
-    [hidden] {
-      display: none !important;
-    }
-
-    @media (max-width: 360px) {
-      .phone {
-        padding: 12px;
-      }
-
-      .photo-field-row {
-        grid-template-columns: 68px minmax(0, 1fr);
-        gap: 6px;
-        font-size: 14px;
-      }
-
-      .actions {
-        gap: 8px;
-      }
-    }
-
-    @media (max-height: 620px) {
-      .phone {
-        padding-top: 8px;
-        padding-bottom: 8px;
-      }
-
-      .logo {
-        flex-basis: 56px;
-        width: 56px;
-        height: 56px;
-      }
-
-      .main-image {
-        margin-top: 4px;
-        margin-bottom: 4px;
-      }
-
-      .photo-fields {
-        gap: 4px;
-      }
-
-      .photo-field-row input {
-        height: 32px;
-      }
-
-      .actions button,
-      .actions .btn {
-        height: 44px;
-        font-size: 14px;
-      }
-    }
-
-        /* 下の2つのボタンを横並びにする */
-    .phone .nav-buttons {
-      flex: 0 0 auto;
-      flex-direction: row;
-      gap: 2px;
-      margin-top: auto;
-    }
-
-    .phone .nav-buttons .btn {
-      display: flex;
-      flex: 1 1 0;
-      align-items: center;
-      justify-content: center;
-      width: auto;
-      min-width: 0;
-      min-height: 110px;
-      padding: 12px 10px;
-      font-size: 20px;
-    }
-
-    /* 画像や入力欄を、背景の円より手前に表示する */
-    .detail-header,
-    .detail-status,
-    .main-image,
-    .photo-fields {
-      position: relative;
-      z-index: 1;
-    }
-
-        /* 削除ボタンは右上に置く */
-    .phone .detail-header {
-      flex: 0 0 auto;
-      flex-direction: row;
-      justify-content: flex-end;
-    }
-
+    .two_line { flex: 0 0 10px; }
+    .detail-header { display: grid; flex: 0 0 auto; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; width: 100%; gap: 8px; }
+    .phone .detail-header.buttons { min-height: 0; margin: 0; }
     .phone .detail-header .btn {
-      width: auto;
-      min-width: 100px;
-      min-height: 48px;
-      padding: 8px 16px;
-      border: none;
-      background-color: transparent;
-      font-family: inherit;
-      font-size: 16px;
-      cursor: pointer;
+      display: flex; flex: 0 0 auto; align-items: center; justify-content: center; box-sizing: border-box;
+      width: 100%; min-width: 0; max-width: 112px; height: 48px; min-height: 48px; max-height: 48px; margin: 0; padding: 8px;
+      border: 0; border-radius: 0; background-color: transparent;
+      color: #000; font-family: inherit; font-size: 16px; font-weight: 700; line-height: 1.2; justify-self: center;
+      text-align: center; text-decoration: none; white-space: nowrap;
+      cursor: pointer; touch-action: manipulation;
     }
-
-    .phone .detail-header .town-button:disabled {
-      cursor: not-allowed;
-    }
+    .phone .detail-header .share-button { grid-column: 1; justify-self: start; }
+    .phone .detail-header .town-button { grid-column: 2; justify-self: center; }
+    .phone .detail-header .delete-button { grid-column: 3; justify-self: end; }
+    .phone .detail-header .btn:hover:not(:disabled) { filter: brightness(.92); }
+    .phone .detail-header .btn:focus-visible { outline: 3px solid #1f2937; outline-offset: 2px; }
+    .town-button:disabled, .share-button:disabled { opacity: .48; filter: grayscale(1); cursor: not-allowed; }
+    .town-status { flex: 0 0 auto; min-height: 1em; margin: 2px 0; color: #596b80; font: 12px sans-serif; text-align: right; }
+    .detail-status { flex: 0 0 auto; margin: 4px 0; color: #b3261e; text-align: center; }
+    .main-image { position: relative; z-index: 1; display: block; flex: 1 1 0; width: 100%; height: 0; min-width: 0; min-height: 0; max-width: 100%; margin: 8px auto;border: 2px solid #000; border-radius: 12px; background: #d1d5db; object-fit: contain; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .source-image-note { flex: 0 0 auto; margin: -2px 0 0; color: #aaa; font: 12px/1.4 sans-serif; text-align: center; }
+    .photo-fields { position: relative; z-index: 1; display: grid; flex: 0 0 auto; gap: 5px; width: 100%; margin: 10px 0 4px; }
+    .photo-field-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 8px; margin: 0; color: #26364a; font-size: 15px; }
+    .photo-field-row input { width: 100%; min-width: 0; height: 36px; padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: #26364a; font: inherit; }
+    .photo-field-row input[readonly] { background: #f3f4f6; color: #596b80; }
+    .name-save-status { min-height: 1em; margin: 0; color: #596b80; font-size: 12px; }
+    .name-save-status[data-state="error"] { color: #b3261e; }
+    .phone .nav-buttons { flex: 0 0 auto; flex-direction: row; gap: 2px; margin-top: auto; }
+    .phone .nav-buttons .btn { display: flex; flex: 1 1 0; align-items: center; justify-content: center; width: auto; min-width: 0; min-height: 88px; padding: 12px 8px; font-size: 18px; }
+    .detail-header, .detail-status, .photo-fields { position: relative; z-index: 1; }
+    .share-modal, .delete-modal { position: fixed; z-index: 1100; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.45); }
+    .delete-modal { z-index: 1000; }
+    .share-panel, .delete-panel { width: min(100%, 360px); max-height: min(90dvh, 620px); overflow-y: auto; padding: 22px 20px; border-radius: 16px; background: #fff; box-shadow: 0 12px 36px rgba(0,0,0,.24); text-align: center; }
+    .share-panel h2 { margin: 0 0 14px; color: #26364a; font-size: 20px; }
+    .share-warning-list { margin: 0 0 14px; padding-left: 1.4em; color: #26364a; font-size: 14px; line-height: 1.65; text-align: left; }
+    .share-warning-list li + li { margin-top: 8px; }
+    .share-status { min-height: 1.4em; margin: 0 0 10px; color: #596b80; font-size: 13px; }
+    .share-status[data-state="error"] { color: #b3261e; }
+    .share-actions, .delete-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .share-actions button, .delete-actions button { min-height: 46px; border: 0; border-radius: 8px; background: #4a90d9; color: #fff; font: inherit; cursor: pointer; touch-action: manipulation; }
+    .share-actions button:last-child, .delete-actions button:last-child { background: #6b7f94; }
+    .delete-panel p { margin: 0 0 18px; font-size: 18px; }
+    .delete-panel #deleteError { color: #b3261e; font-size: 14px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 360px) { .phone .detail-header .btn { min-width: 0; padding-right: 4px; padding-left: 4px; font-size: 12px; } .photo-field-row { grid-template-columns: 68px minmax(0,1fr); gap: 6px; font-size: 14px; } .share-panel { padding: 18px 16px; } .share-warning-list { font-size: 13px; } .phone .nav-buttons .btn { font-size: 15px; } }
+    @media (max-height: 620px) { .phone { padding-top: 8px; padding-bottom: 8px; } .logo { width: 42px; height: 42px; margin-bottom: 4px; } .main-image { margin-top: 4px; margin-bottom: 4px; } .photo-field-row input { height: 32px; } .phone .nav-buttons .btn { min-height: 54px; font-size: 13px; } }
 
   </style>
 </head>
 <body>
-
-  <div class="phone">
-
-    
-    <!-- ロゴ・ホーム-->
-    <img class="logo" src="./image/logo.png" alt="ロゴ" >
-    <h1 class="page-title">ホーム</h1>
-
-    <!-- 背景の装飾 -->
+  <main class="phone">
+    <img class="logo" src="./image/logo.png" alt="ロゴ">
+    <h1 class="page-title">ミタテ</h1>
     <div class="two_line"></div>
-    
-    <!--削除ボタン-->
-    <header class="detail-header buttons">
-      <button class="btn frame2" id="deleteButton" type="button" hidden>削除</button>
+    <header class="detail-header buttons" aria-label="画像の操作">
+      <button class="btn frame1 share-button" id="shareButton" type="button" hidden>共有</button>
+      <button class="btn frame1 town-button" id="townButton" type="button" aria-pressed="false" hidden>街に設定</button>
+      <button class="btn frame2 delete-button" id="deleteButton" type="button" hidden>削除</button>
     </header>
-
-    <!-- ロゴの下の画像 -->
+    <p class="town-status" id="townStatus" role="status" hidden></p>
     <p class="detail-status" id="detailStatus" role="status" hidden></p>
     <img id="result" class="main-image" alt="切り抜いた画像" role="button" tabindex="0" aria-label="タップして元画像に切り替え">
-
+    <p class="source-image-note">※画像をタップすると切り抜き前の元画像がみられます</p>
     <div class="photo-fields" id="photoFields" hidden>
-      <p class="photo-field-row">
-        <label for="photoName">名前：</label>
-        <input id="photoName" type="text" maxlength="40" autocomplete="name" placeholder="名前を入力">
-      </p>
-      <p class="photo-field-row">
-        <label for="photoBirthday">誕生日：</label>
-        <input id="photoBirthday" type="text" readonly aria-label="画像作成日">
-      </p>
+      <label class="photo-field-row"><span>名前：</span><input id="photoName" type="text" maxlength="40" autocomplete="name" placeholder="名前を入力"></label>
+      <label class="photo-field-row"><span>誕生日：</span><input id="photoBirthday" type="text" readonly aria-label="画像作成日"></label>
       <p class="name-save-status" id="nameSaveStatus" role="status" aria-live="polite"></p>
     </div>
-
-    <!-- 画面下のボタン -->
     <div class="buttons nav-buttons">
       <a class="btn frame1" href="present_phone.html">作品展示場へ</a>
       <a class="btn frame1" href="home.html">ホームへ</a>
     </div>
+  </main>
 
+  <div class="share-modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle" hidden>
+    <section class="share-panel">
+      <h2 id="shareTitle">共有前にご確認ください</h2>
+      <ul class="share-warning-list">
+        <li>共有した画像と元画像は不特定多数の人に閲覧されます。</li>
+        <li>第三者が写っている写真をあげる際は、必ず許可をとるようにお願いします。</li>
+        <li>周囲の風景や住所など、身元が特定できる情報の取り扱いには十分に注意してください。</li>
+      </ul>
+      <p id="shareStatus" class="share-status" role="status" aria-live="polite"></p>
+      <div class="share-actions">
+        <button id="confirmShareButton" type="button">共有する</button>
+        <button id="cancelShareButton" type="button">やめる</button>
+      </div>
+    </section>
   </div>
 
   <div class="delete-modal" id="deleteModal" role="alertdialog" aria-modal="true" aria-labelledby="deleteQuestion" hidden>
-    <div class="delete-panel">
+    <section class="delete-panel">
       <p id="deleteQuestion">削除しますか？</p>
       <p id="deleteError" role="alert" hidden>削除できませんでした。もう一度お試しください。</p>
       <div class="delete-actions">
         <button id="confirmDeleteButton" type="button">はい</button>
         <button id="cancelDeleteButton" type="button">いいえ</button>
       </div>
-    </div>
+    </section>
   </div>
 
-  <script src="js/photo-store.js" defer></script>
-  <script src="js/present-detail.js" defer></script>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="./js/photo-store.js" defer></script>
+  <script src="./js/supabase-share.js" defer></script>
+  <script src="./js/present-detail.js" defer></script>
 </body>
 </html>

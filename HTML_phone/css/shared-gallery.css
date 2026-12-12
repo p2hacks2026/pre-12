@@ -1,0 +1,75 @@
+.shared-phone { overflow: hidden; }
+.bg-image {
+  position: absolute; top: 61px; right: 0; bottom: 0; left: 0;
+  z-index: 0; background: url("../image/me_back.jpg") center center / cover no-repeat;
+  pointer-events: none;
+}
+.shared-page-header .shared-town-link {
+  position: absolute; top: 1px; right: 105px; height: 50px; line-height: 50px;
+  color: #4a90d9; font-size: 12px; font-weight: bold; text-decoration: none; white-space: nowrap; z-index: 1;
+}
+.shared-heading {
+  position: relative; z-index: 1; display: flex; flex: 0 0 auto; align-items: center;
+  justify-content: center; gap: 10px; min-height: 48px; margin: 0 0 4px;
+}
+.shared-heading p { flex: 1 1 auto; min-width: 0; margin: 0; text-align: center; font-size: 15px; }
+.gallery-refresh {
+  flex: 0 0 76px; min-height: 42px; margin: 10px; padding: 6px; border: 0; border-radius: 8px;
+  background: #4a90d9; color: #fff; font: inherit; cursor: pointer;
+}
+.gallery-refresh:disabled { opacity: .55; cursor: wait; }
+.shared-stage { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.shared-info-box {
+  position: absolute; z-index: 5; width: 160px; padding: 12px 10px; border: 3px solid #4a90d9;
+  border-radius: 16px; background: #fff; text-align: center; overflow-wrap: anywhere;
+}
+.shared-info-box p { margin: 4px 0; color: #26364a; font: 14px sans-serif; }
+.shared-info-box::before, .shared-info-box::after {
+  content: ""; position: absolute; top: 50%; transform: translateY(-50%); border: solid transparent;
+}
+.shared-info-box::before { border-width: 10px 12px; }
+.shared-info-box::after { border-width: 7px 9px; }
+.shared-info-box.tail-left::before { right: 100%; border-right-color: #4a90d9; }
+.shared-info-box.tail-left::after { right: 100%; border-right-color: #fff; }
+.shared-info-box.tail-right::before { left: 100%; border-left-color: #4a90d9; }
+.shared-info-box.tail-right::after { left: 100%; border-left-color: #fff; }
+.shared-info-expand {
+  min-height: 32px; margin-top: 6px; padding: 4px 10px; border: 0; border-radius: 7px;
+  background: #4a90d9; color: #fff; font: 12px sans-serif; cursor: pointer;
+}
+.shared-image-item {
+  position: absolute; z-index: 1; display: block; left: 50%; top: 50%; width: 60px; margin: 0; padding: 0;
+  overflow: visible; border: 0; background: transparent; cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.shared-image-item img {
+  display: block; width: 100%; height: auto; pointer-events: none;
+  filter: drop-shadow(1px 0 0 #000) drop-shadow(-.5px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -.5px 0 #000);
+}
+.shared-image-item:focus-visible { outline: 2px solid #1f2937; outline-offset: 3px; }
+.shared-phone .nav-buttons { position: relative; z-index: 1; flex: 0 0 auto; flex-direction: row; gap: 1px; }
+.shared-phone .nav-buttons .btn { display: flex; flex: 1 1 0;align-items: center;justify-content: center; width: auto; min-width: 0; padding: 28px 8px 24px; font-size: 18px; }
+.image-modal {
+  position: fixed; z-index: 1100; inset: 0; display: grid; place-items: center; padding: 20px;
+  background: rgba(0,0,0,.55);
+}
+.image-dialog {
+  position: relative; display: grid; place-items: center; width: min(100%, 540px); max-height: 90dvh;
+  padding: 54px 14px 14px; border-radius: 16px; background: #fff;
+}
+.image-dialog img { display: block; max-width: 100%; max-height: calc(90dvh - 120px); object-fit: contain; cursor: pointer; }
+.image-hint { margin: 8px 0 0; color: #596b80; font-size: 13px; text-align: center; }
+.close-button {
+  position: absolute; top: 10px; right: 10px; min-height: 38px; padding: 6px 14px;
+  border: 0; border-radius: 8px; background: #4a90d9; color: #fff; font: inherit; cursor: pointer;
+}
+[hidden] { display: none !important; }
+@media (max-width: 375px) {
+  .shared-page-header .shared-town-link { right: 90px; font-size: 10px; }
+  .shared-phone .title-return { font-size: 12px; }
+  .shared-phone .page-title { font-size: 16px; }
+  .shared-heading p { font-size: 13px; }
+  .shared-phone .nav-buttons .btn { padding-left: 4px; padding-right: 4px; font-size: 15px; }
+}
+
+

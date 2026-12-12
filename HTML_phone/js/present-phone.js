@@ -16,17 +16,23 @@ function showGalleryMessage(message) {
 
 async function loadSavedPhotos() {
   try {
+    photoGrid.replaceChildren();
     const records = await window.PhotoStore.getAll();
     if (records.length === 0) {
       showGalleryMessage("保存した画像はありません。");
       return;
     }
 
+    galleryMessage.hidden = true;
     records.forEach(function (record, index) {
       const tile = document.createElement("button");
       tile.type = "button";
       tile.value = record.id;
-      tile.setAttribute("aria-label", "切り抜き画像 " + (index + 1) + " を拡大表示");
+      tile.classList.toggle("in-town", record.inTown === true);
+      tile.setAttribute(
+        "aria-label",
+        "切り抜き画像 " + (index + 1) + (record.inTown === true ? "、街に設定済み" : "") + " を拡大表示"
+      );
       tile.style.backgroundImage = 'url("' + record.cutoutImage + '")';
       tile.addEventListener("click", function () {
         window.location.href = "present_detail.html?id=" + encodeURIComponent(record.id);
@@ -40,3 +46,6 @@ async function loadSavedPhotos() {
 }
 
 loadSavedPhotos();
+window.addEventListener("pageshow", function (event) {
+  if (event.persisted) loadSavedPhotos();
+});

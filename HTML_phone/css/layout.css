@@ -183,7 +183,7 @@ body {
 /* ボタンの種類：frame2 */
   .buttons .frame2{
   background-image: url("../image/frame2.PNG");
-  background-size: 100% 250%;
+  background-size: 100% 200%;
   background-position: center;
   background-repeat: no-repeat;
 }
