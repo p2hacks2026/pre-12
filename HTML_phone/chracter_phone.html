@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ページタイトル</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    /* PCでは背景をグレーにして、中央にスマホ枠を置く */
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #e5e7eb;
+      font-family: sans-serif;
+    }
+
+    /* スマホ画面に合わせた枠*/
+    @media (min-width: 500px) {
+      .phone {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-width: 390px;
+        height: 100vh;
+        height: 100dvh;
+        max-height: 844px;
+        padding: 16px;
+        background: #fff;
+      }
+    }
+
+    /* 左上のロゴ */
+    .logo {
+      display: block;
+      width: 80px;
+      height: 80px;
+    }
+
+    /* 画像・□・ボタンを縦に並べる */
+    .layout {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      --img-h: 40cqh;         /* 画像の高さ(枠の高さ基準) */
+      width: 100%;
+      margin-top: 16px;
+    }
+
+    .left,
+    .right {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 画像 */
+    .main-image {
+      display: block;
+      width: 100%;
+      height: var(--img-h);
+      object-fit: cover;
+      background: #cfd8e3;
+      border-radius: 8px;
+    }
+
+    /* □ */
+    .box {
+      width: 100%;
+      height: 20cqh;
+      background: #fff;
+      border: 2px solid #4a90d9;
+      border-radius: 8px;
+    }
+
+    /* 右下のボタン */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-end;   /* 右端に揃える */
+      width: 40%;
+      height: 6cqh;           /* 8vh → 枠の高さ基準 */
+      font-size: 18px;
+      color: #fff;
+      background: #4a90d9;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: #357abd;
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid #1d4f8a;
+      outline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone">
+
+    <!-- 左上のロゴイラスト -->
+    <svg class="logo" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="40" cy="40" r="36" fill="#4a90d9"/>
+      <polygon points="40,16 48,34 66,36 52,48 56,66 40,57 24,66 28,48 14,36 32,34" fill="#ffffff"/>
+    </svg>
+
+    <div class="layout">
+
+      <!-- 画像 -->
+      <div class="left">
+        <img class="main-image" src="image.jpg" alt="メイン画像">
+      </div>
+
+      <!-- □ + 右下にボタン1つ -->
+      <div class="right">
+        <div class="box"></div>
+        <a class="btn" href="next.html">完成</a>
+      </div>
+
+    </div>
+
+  </div>
+
+</body>
+</html>

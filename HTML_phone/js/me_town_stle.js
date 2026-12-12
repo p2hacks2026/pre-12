@@ -1,23 +1,4 @@
-// IndexedDBから保存した画像を全部持ってくる
-function getAllPhotos() {
-  return new Promise(function (resolve, reject) {
-    const open = indexedDB.open("pre12-photo-pairs", 1);
-    open.onupgradeneeded = function () {
-      open.result.createObjectStore("photos", { keyPath: "id" });
-    };
-    open.onerror = function () { reject(open.error); };
-    open.onsuccess = function () {
-      const db = open.result;
-      const request = db.transaction("photos").objectStore("photos").getAll();
-      request.onsuccess = function () { db.close(); resolve(request.result); };
-      request.onerror = function () { db.close(); reject(request.error); };
-    };
-  });
-}
-
-// 床の上の立ち位置(足元の位置)
-// [横, 縦] は背景画像の枠に対する割合。横0=左端、縦0=上端
-// 書く順番は自由(下で床の中心から近い順に並べ替える)
+// 床の上の立ち位置（背景画像の左上を [0, 0]、右下を [1, 1] とする）
 const FLOOR_CENTER = [0.50, 0.63];
 const SPOTS = [
   [0.50, 0.630], [0.40, 0.655], [0.60, 0.610], [0.54, 0.680], [0.44, 0.585],
@@ -26,67 +7,66 @@ const SPOTS = [
   [0.22, 0.575], [0.79, 0.680], [0.72, 0.525], [0.76, 0.735], [0.22, 0.740]
 ];
 
-// 床の中心からの遠さ(床は奥行きが縮んで見えるので、縦の差を大きめに数える)
 function distanceFromCenter([u, v]) {
   return Math.hypot(u - FLOOR_CENTER[0], (v - FLOOR_CENTER[1]) * 2.3);
 }
 SPOTS.sort((a, b) => distanceFromCenter(a) - distanceFromCenter(b));
-const FOOT_OFFSET = 55; // 画像の中心から足元までの長さ(px)
+const FOOT_OFFSET = 55;
 
-// 画像を画面の外側から内側へ動かす
+// 街に設定した画像を背景の床に向けて集める
 (async function () {
   const phone = document.querySelector(".phone");
   const stage = document.getElementById("stage");
   const message = document.getElementById("message");
 
   try {
-    const records = await getAllPhotos();
+    const results = await Promise.all([
+      window.PhotoStore.getAll(),
+      window.PhotoStore.getTownPhotos(),
+    ]);
+    const savedCutoutCount = results[0].filter(function (record) {
+      return Boolean(record.cutoutImage);
+    }).length;
+    const records = results[1].slice(0, Math.min(SPOTS.length, window.PhotoStore.maxTownPhotos));
+    message.textContent = "作った人型は" + savedCutoutCount + "枚！";
     if (records.length === 0) {
-      message.textContent = "保存した画像はありません。";
+      message.textContent = "街に設定された人型はありません。";
       return;
     }
 
-    message.textContent = "作った人型は" + records.length + "枚！"; // 表示している枚数
-
-    const shown = records.slice(-SPOTS.length); // 表示は最大20枚
     const far = Math.hypot(phone.clientWidth, phone.clientHeight) / 2 + 300;
-
     const floor = document.querySelector(".bg-image").getBoundingClientRect();
     const area = stage.getBoundingClientRect();
     const centerX = area.left + area.width / 2;
     const centerY = area.top + area.height / 2;
 
-    const items = shown.map(function (record, i) {
+    const items = records.map(function (record, index) {
       const img = document.createElement("img");
-      img.src = record.cutoutImage; // 切り抜き画像
-      img.alt = "";
+      img.src = record.cutoutImage;
+      img.alt = record.name ? record.name + "の人型" : "街に設定した人型";
       img.dataset.id = record.id;
-
-      const [u, v] = SPOTS[i];
-      // ステージの中心から見た立ち位置
+      const [u, v] = SPOTS[index];
       const x = floor.left + floor.width * u - centerX;
       const y = floor.top + floor.height * v - FOOT_OFFSET - centerY;
-
-      return { img, x, y, v, i };
+      return { img, x, y, v, index };
     });
 
-    // 奥の人型から先に追加する(手前の人型が上に重なる)
-    items.slice().sort((a, b) => a.v - b.v).forEach(function ({ img, x, y, i }) {
-      const angle = (Math.PI * 2 * i) / shown.length;
+    // 奥側の人型を先に重ねて、手前側が前面に来るようにする
+    items.slice().sort((a, b) => a.v - b.v).forEach(function ({ img, x, y, index }) {
+      const angle = (Math.PI * 2 * index) / records.length;
       const at = (px, py) => `translate(-50%, -50%) translate(${px}px, ${py}px)`;
-
-      stage.append(img);
+      stage.appendChild(img);
       img.animate(
         [
           { transform: at(Math.cos(angle) * far, Math.sin(angle) * far) },
           { transform: at(x, y) }
         ],
-        { duration: 1200, delay: i * 100, easing: "ease-out", fill: "both" }
+        { duration: 1200, delay: index * 100, easing: "ease-out", fill: "both" }
       );
     });
   } catch (error) {
     console.error(error);
-    message.textContent = "画像を読み込めませんでした: " + error.message;
+    message.textContent = "画像を読み込めませんでした。";
   }
 })();
 

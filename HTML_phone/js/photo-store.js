@@ -4,6 +4,7 @@
   const DATABASE_NAME = "pre12-photo-pairs";
   const DATABASE_VERSION = 1;
   const STORE_NAME = "photos";
+  const MAX_TOWN_PHOTOS = 20;
 
   function openDatabase() {
     return new Promise(function (resolve, reject) {
@@ -106,6 +107,7 @@
       originalImage: images.originalImage,
       name: typeof images.name === "string" ? images.name : "",
       birthday: images.birthday || formatJapaneseDate(createdAt),
+      inTown: false,
     };
     return runTransaction("readwrite", function (store, setResult) {
       const request = store.add(record);
@@ -149,6 +151,10 @@
           record.birthday = getDateFromId(record.id);
           needsUpdate = true;
         }
+        if (typeof record.inTown !== "boolean") {
+          record.inTown = false;
+          needsUpdate = true;
+        }
         if (needsUpdate) {
           const updateRequest = store.put(record);
           updateRequest.onsuccess = function () {
@@ -185,10 +191,102 @@
     });
   }
 
+  function markShared(id) {
+    return runTransaction("readwrite", function (store, setResult) {
+      const request = store.get(id);
+      request.onsuccess = function () {
+        const record = request.result || null;
+        if (!record) {
+          setResult(null);
+          return;
+        }
+        record.shared = true;
+        record.sharedAt = record.sharedAt || new Date().toISOString();
+        const updateRequest = store.put(record);
+        updateRequest.onsuccess = function () { setResult(record); };
+      };
+    }).then(function (record) {
+      if (!record) throw new Error("The saved photo was not found.");
+      return record;
+    });
+  }
+
   function deleteById(id) {
     return runTransaction("readwrite", function (store, setResult) {
       store.delete(id);
       setResult(true);
+    });
+  }
+
+  function getTownPhotos() {
+    return runTransaction("readwrite", function (store, setResult) {
+      const request = store.getAll();
+      request.onsuccess = function () {
+        const records = (request.result || []).filter(function (record) {
+          return record.inTown === true;
+        });
+        records.sort(function (a, b) {
+          return String(a.id).localeCompare(String(b.id));
+        });
+
+        const visibleRecords = records.slice(0, MAX_TOWN_PHOTOS);
+        records.slice(MAX_TOWN_PHOTOS).forEach(function (record) {
+          record.inTown = false;
+          store.put(record);
+        });
+        setResult(visibleRecords);
+      };
+    }).then(function (records) {
+      return records || [];
+    });
+  }
+
+  function getTownCount() {
+    return getTownPhotos().then(function (records) {
+      return records.length;
+    });
+  }
+
+  function setInTown(id, shouldBeInTown) {
+    return runTransaction("readwrite", function (store, setResult) {
+      const request = store.getAll();
+      request.onsuccess = function () {
+        const records = request.result || [];
+        const record = records.find(function (item) {
+          return item.id === id;
+        });
+        const townCount = records.filter(function (item) {
+          return item.inTown === true;
+        }).length;
+
+        if (!record) {
+          setResult({ record: null, count: townCount, limitReached: false });
+          return;
+        }
+
+        const wasInTown = record.inTown === true;
+        const nextState = Boolean(shouldBeInTown);
+        if (nextState && !wasInTown && townCount >= MAX_TOWN_PHOTOS) {
+          setResult({ record: record, count: townCount, limitReached: true });
+          return;
+        }
+
+        record.inTown = nextState;
+        const updateRequest = store.put(record);
+        updateRequest.onsuccess = function () {
+          const countChange = nextState && !wasInTown ? 1 : (!nextState && wasInTown ? -1 : 0);
+          setResult({
+            record: record,
+            count: townCount + countChange,
+            limitReached: false,
+          });
+        };
+      };
+    }).then(function (result) {
+      if (!result || !result.record) {
+        throw new Error("The saved photo was not found.");
+      }
+      return result;
     });
   }
 
@@ -197,6 +295,11 @@
     getAll: getAll,
     getById: getById,
     updateName: updateName,
+    markShared: markShared,
     deleteById: deleteById,
+    getTownPhotos: getTownPhotos,
+    getTownCount: getTownCount,
+    setInTown: setInTown,
+    maxTownPhotos: MAX_TOWN_PHOTOS,
   };
 })(window);
