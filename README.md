@@ -46,12 +46,10 @@
 ## スクリーンショット(任意)
 <table>
   <tr>
-    <td align="center"><img src="画像1のURL" width="200"><br><b>① 顔を見つけて撮影</b></td>
-    <td align="center"><img src="画像2のURL" width="200"><br><b>② 名前をつけて記録</b></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="画像3のURL" width="200"><br><b>③ 自分の街に集合</b></td>
-    <td align="center"><img src="画像4のURL" width="200"><br><b>④ みんなの街で共有</b></td>
+    <td align="center"><img src="readme_image/take_photo.jpg" width="200"><br><b>① 顔を見つけて撮影</b></td>
+    <td align="center"><img src="readme_image/detail.jpg" width="200"><br><b>② 名前をつけて記録</b></td>
+    <td align="center"><img src="readme_image/me_town.jpg" width="200"><br><b>③ 自分の街に集合</b></td>
+    <td align="center"><img src="readme_image/shared.jpg" width="200"><br><b>④ みんなの街で共有</b></td>
   </tr>
 </table>
 
@@ -67,8 +65,8 @@
 | ゆめ | エンジニア | ・既存画像の選択、切り抜き、保存機能の作成 | 
 
 ### 開発における工夫した点
-- スレッドを活用することで、話題ごとに会話を見やすくした。
-- Githubのissueで追加するべき機能を全て書きだしてエンジニア班が次にやるべき項目を可視化した。 
+- deicordのフォーラムを活用することで、話題ごとに会話を見やすくした。
+- Githubのissueで追加するべき機能を全て書きだして、エンジニア班が次にやるべき項目を可視化した。 
 - HTMLとCSSいう授業で学んだかつ、簡潔で有名な言語を使用することで、新たに言語を学ぶ必要を減らし、開発に使える時間を確保した。
 - あえてシンプルな構成にすることで不具合の修正や、構成の変更、機能の追加などを後からしやすくした。
 
@@ -83,7 +81,7 @@
 
 ### 利用したフレームワーク・ライブラリ
 バックエンド
-- Supabase（データのクラウド上保存）
+- Supabase（データのクラウド上保存）<br>
 WebAPI
 - IndexedDB（データのブラウザ内保存）
 
