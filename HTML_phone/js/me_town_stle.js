@@ -15,6 +15,24 @@ function getAllPhotos() {
   });
 }
 
+// 床の上の立ち位置(足元の位置)
+// [横, 縦] は背景画像の枠に対する割合。横0=左端、縦0=上端
+// 書く順番は自由(下で床の中心から近い順に並べ替える)
+const FLOOR_CENTER = [0.50, 0.63];
+const SPOTS = [
+  [0.50, 0.630], [0.40, 0.655], [0.60, 0.610], [0.54, 0.680], [0.44, 0.585],
+  [0.68, 0.650], [0.31, 0.615], [0.59, 0.555], [0.35, 0.710], [0.47, 0.735],
+  [0.48, 0.525], [0.73, 0.590], [0.66, 0.715], [0.33, 0.545], [0.23, 0.665],
+  [0.22, 0.575], [0.79, 0.680], [0.72, 0.525], [0.76, 0.735], [0.22, 0.740]
+];
+
+// 床の中心からの遠さ(床は奥行きが縮んで見えるので、縦の差を大きめに数える)
+function distanceFromCenter([u, v]) {
+  return Math.hypot(u - FLOOR_CENTER[0], (v - FLOOR_CENTER[1]) * 2.3);
+}
+SPOTS.sort((a, b) => distanceFromCenter(a) - distanceFromCenter(b));
+const FOOT_OFFSET = 55; // 画像の中心から足元までの長さ(px)
+
 // 画像を画面の外側から内側へ動かす
 (async function () {
   const phone = document.querySelector(".phone");
@@ -30,21 +48,39 @@ function getAllPhotos() {
 
     message.textContent = "作った人型は" + records.length + "枚！"; // 表示している枚数
 
+    const shown = records.slice(-SPOTS.length); // 表示は最大20枚
     const far = Math.hypot(phone.clientWidth, phone.clientHeight) / 2 + 300;
 
-    records.forEach(function (record, i) {
+    const floor = document.querySelector(".bg-image").getBoundingClientRect();
+    const area = stage.getBoundingClientRect();
+    const centerX = area.left + area.width / 2;
+    const centerY = area.top + area.height / 2;
+
+    const items = shown.map(function (record, i) {
       const img = document.createElement("img");
       img.src = record.cutoutImage; // 切り抜き画像
       img.alt = "";
       img.dataset.id = record.id;
 
-      const angle = (Math.PI * 2 * i) / records.length;
-      const at = (r) =>
-        `translate(-50%, -50%) translate(${Math.cos(angle) * r}px, ${Math.sin(angle) * r}px)`;
+      const [u, v] = SPOTS[i];
+      // ステージの中心から見た立ち位置
+      const x = floor.left + floor.width * u - centerX;
+      const y = floor.top + floor.height * v - FOOT_OFFSET - centerY;
 
-      stage.prepend(img); // 後から出る画像ほど後ろになる
+      return { img, x, y, v, i };
+    });
+
+    // 奥の人型から先に追加する(手前の人型が上に重なる)
+    items.slice().sort((a, b) => a.v - b.v).forEach(function ({ img, x, y, i }) {
+      const angle = (Math.PI * 2 * i) / shown.length;
+      const at = (px, py) => `translate(-50%, -50%) translate(${px}px, ${py}px)`;
+
+      stage.append(img);
       img.animate(
-        [{ transform: at(far) }, { transform: at(records.length > 1 ? 40 : 0) }],
+        [
+          { transform: at(Math.cos(angle) * far, Math.sin(angle) * far) },
+          { transform: at(x, y) }
+        ],
         { duration: 1200, delay: i * 100, easing: "ease-out", fill: "both" }
       );
     });
