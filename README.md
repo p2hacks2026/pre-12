@@ -1,5 +1,5 @@
 # P2HACKS2025 アピールシート
-<img width="500" height="500" alt="logo" src="https://github.com/user-attachments/assets/13ea1598-72f1-4cb5-9b19-b4e49a0cbd13" />
+<img width="100" height="100" alt="logo" src="https://github.com/user-attachments/assets/13ea1598-72f1-4cb5-9b19-b4e49a0cbd13" />
 ミタテ
 
 ## プロダクト名
