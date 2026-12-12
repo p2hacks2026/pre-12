@@ -23,11 +23,14 @@
 .phone .nav-buttons .btn { flex: 1 1 0; width: auto; min-width: 0; padding: 35px 8px 30px; font-size: 20px; }
 .town-page-header .shared-town-link {
   position: absolute; top: 1px; right: 112px; height: 50px; line-height: 50px;
-  color: #4a90d9; font-size: 12px; font-weight: bold; text-decoration: none; white-space: nowrap; z-index: 1;
+  color: #4a90d9; font-size: 14px; font-weight: bold; text-decoration: none; white-space: nowrap; z-index: 1;
 }
 @media (max-width: 375px) {
-  .town-page-header .shared-town-link { right: 89px; font-size: 10px; }
+  .town-page-header .shared-town-link { right: 89px; }
   .phone .title-return { font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .town-page-header .shared-town-link { font-size: 12px; }
 }
 .bg-image {
   position: absolute;
