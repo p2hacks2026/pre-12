@@ -1,7 +1,7 @@
 .shared-phone { overflow: hidden; }
 .bg-image {
   position: absolute; top: 61px; right: 0; bottom: 0; left: 0;
-  z-index: 0; background: url("../image/me_back.jpg") center center / cover no-repeat;
+  z-index: 0; background: url("../image/shared_back.jpg") center center / cover no-repeat;
   pointer-events: none;
 }
 .shared-page-header .shared-town-link {
