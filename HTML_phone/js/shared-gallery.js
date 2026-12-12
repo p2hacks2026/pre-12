@@ -19,7 +19,7 @@ function floorDistance([u, v]) {
   return Math.hypot(u - FLOOR_CENTER[0], (v - FLOOR_CENTER[1]) * 2.3);
 }
 FLOOR_SPOTS.sort((a, b) => floorDistance(a) - floorDistance(b));
-const FOOT_OFFSET = 80;
+const FOOT_OFFSET = 55;
 const displayedItems = new Map();
 let currentModalId = null;
 let currentModalItem = null;

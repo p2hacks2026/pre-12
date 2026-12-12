@@ -150,7 +150,81 @@
       throw error;
     }
 
-    return objectPath;
+    return {
+      objectPath: objectPath,
+      originalObjectPath: originalObjectPath,
+    };
+  }
+
+  async function hasSharedObject(objectPath) {
+    const client = getClient();
+    const result = await client
+      .from(TABLE_NAME)
+      .select("object_path")
+      .eq("object_path", objectPath)
+      .maybeSingle();
+    if (result.error) throw result.error;
+    if (!result.data) return false;
+
+    // The row can outlive a manually deleted file if the cleanup trigger was
+    // installed after that deletion. Verify Storage too before keeping the
+    // local "shared" state.
+    const slash = objectPath.lastIndexOf("/");
+    if (slash < 1 || slash === objectPath.length - 1) return false;
+    const folder = objectPath.slice(0, slash);
+    const filename = objectPath.slice(slash + 1);
+    const storageResult = await client.storage.from(BUCKET_NAME).list(folder, {
+      limit: 100,
+      search: filename,
+    });
+    if (storageResult.error) throw storageResult.error;
+    return (storageResult.data || []).some(function (file) {
+      return file.name === filename;
+    });
+  }
+
+  async function deleteSharedObject(objectPath, originalObjectPath) {
+    if (typeof objectPath !== "string" || !objectPath) {
+      throw new Error("この端末には共有先の情報がありません。以前の投稿はSupabase側から削除してください。");
+    }
+
+    const client = getClient();
+    const user = await getSignedInUser(client);
+    if (objectPath.split("/")[0] !== user.id) {
+      throw new Error("この投稿を削除できるユーザーではありません。共有時と同じ端末・ブラウザーでお試しください。");
+    }
+
+    const rowResult = await client
+      .from(TABLE_NAME)
+      .select("original_object_path")
+      .eq("object_path", objectPath)
+      .maybeSingle();
+    if (rowResult.error) throw rowResult.error;
+
+    const originalPath = originalObjectPath || (rowResult.data && rowResult.data.original_object_path);
+    if (originalPath && originalPath.split("/")[0] !== user.id) {
+      throw new Error("元画像の削除権限を確認できませんでした。");
+    }
+
+    const paths = Array.from(new Set([objectPath, originalPath].filter(Boolean)));
+    const storageResult = await client.storage.from(BUCKET_NAME).remove(paths);
+    if (storageResult.error) throw storageResult.error;
+
+    const rowDeleteResult = await client
+      .from(TABLE_NAME)
+      .delete()
+      .eq("object_path", objectPath)
+      .eq("owner_id", user.id);
+    if (rowDeleteResult.error) throw rowDeleteResult.error;
+
+    const verifyResult = await client
+      .from(TABLE_NAME)
+      .select("object_path")
+      .eq("object_path", objectPath)
+      .maybeSingle();
+    if (verifyResult.error) throw verifyResult.error;
+    if (verifyResult.data) throw new Error("共有データを削除できませんでした。SQL設定を確認してください。");
+    return true;
   }
 
   async function getSharedImages() {
@@ -192,6 +266,8 @@
     isConfigured: isConfigured,
     explainUploadError: explainUploadError,
     uploadCutout: uploadCutout,
+    hasSharedObject: hasSharedObject,
+    deleteSharedObject: deleteSharedObject,
     getSharedImages: getSharedImages,
   };
 })(window);

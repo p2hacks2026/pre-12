@@ -191,7 +191,7 @@
     });
   }
 
-  function markShared(id) {
+  function markShared(id, sharedPaths) {
     return runTransaction("readwrite", function (store, setResult) {
       const request = store.get(id);
       request.onsuccess = function () {
@@ -202,6 +202,32 @@
         }
         record.shared = true;
         record.sharedAt = record.sharedAt || new Date().toISOString();
+        if (sharedPaths && sharedPaths.objectPath) {
+          record.sharedObjectPath = sharedPaths.objectPath;
+          record.sharedOriginalObjectPath = sharedPaths.originalObjectPath || "";
+        }
+        const updateRequest = store.put(record);
+        updateRequest.onsuccess = function () { setResult(record); };
+      };
+    }).then(function (record) {
+      if (!record) throw new Error("The saved photo was not found.");
+      return record;
+    });
+  }
+
+  function markUnshared(id) {
+    return runTransaction("readwrite", function (store, setResult) {
+      const request = store.get(id);
+      request.onsuccess = function () {
+        const record = request.result || null;
+        if (!record) {
+          setResult(null);
+          return;
+        }
+        record.shared = false;
+        delete record.sharedAt;
+        delete record.sharedObjectPath;
+        delete record.sharedOriginalObjectPath;
         const updateRequest = store.put(record);
         updateRequest.onsuccess = function () { setResult(record); };
       };
@@ -296,6 +322,7 @@
     getById: getById,
     updateName: updateName,
     markShared: markShared,
+    markUnshared: markUnshared,
     deleteById: deleteById,
     getTownPhotos: getTownPhotos,
     getTownCount: getTownCount,

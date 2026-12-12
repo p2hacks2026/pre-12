@@ -14,10 +14,15 @@ const deleteError = document.getElementById("deleteError");
 const confirmDeleteButton = document.getElementById("confirmDeleteButton");
 const cancelDeleteButton = document.getElementById("cancelDeleteButton");
 const shareButton = document.getElementById("shareButton");
+const shareControl = document.getElementById("shareControl");
 const shareModal = document.getElementById("shareModal");
 const shareStatus = document.getElementById("shareStatus");
 const confirmShareButton = document.getElementById("confirmShareButton");
 const cancelShareButton = document.getElementById("cancelShareButton");
+const shareCancelModal = document.getElementById("shareCancelModal");
+const shareCancelError = document.getElementById("shareCancelError");
+const confirmCancelShareButton = document.getElementById("confirmCancelShareButton");
+const dismissCancelShareButton = document.getElementById("dismissCancelShareButton");
 
 let currentRecord = null;
 let isShowingOriginal = false;
@@ -27,25 +32,43 @@ let nameSaveQueue = Promise.resolve();
 let isSharing = false;
 let hasSharedThisRecord = false;
 
-function hasLocalSharedFlag(id) {
+function getLocalSharedState(id) {
   try {
-    return window.localStorage.getItem("shared-cutout:" + id) === "true";
+    const value = window.localStorage.getItem("shared-cutout:" + id);
+    if (!value) return null;
+    if (value === "true") return { shared: true };
+    return JSON.parse(value);
   } catch (error) {
-    return false;
+    return null;
   }
 }
 
-function rememberSharedLocally(id) {
+function rememberSharedLocally(id, paths) {
   try {
-    window.localStorage.setItem("shared-cutout:" + id, "true");
+    window.localStorage.setItem("shared-cutout:" + id, JSON.stringify({
+      shared: true,
+      objectPath: paths && paths.objectPath || "",
+      originalObjectPath: paths && paths.originalObjectPath || "",
+    }));
   } catch (error) {
     // IndexedDB is the primary persistent store; private browsing may block localStorage.
   }
 }
 
+function forgetSharedLocally(id) {
+  try {
+    window.localStorage.removeItem("shared-cutout:" + id);
+  } catch (error) {
+    // Ignore unavailable localStorage; IndexedDB remains the primary record.
+  }
+}
+
 function updateShareButton() {
-  shareButton.textContent = hasSharedThisRecord ? "共有済み" : "共有";
-  shareButton.disabled = hasSharedThisRecord;
+  shareButton.textContent = hasSharedThisRecord ? "共有取消" : "共有";
+  shareButton.disabled = false;
+  shareControl.classList.toggle("is-shared", hasSharedThisRecord);
+  shareControl.hidden = false;
+  shareButton.hidden = false;
 }
 
 function setTargetImage(imageDataUrl) {
@@ -112,6 +135,41 @@ async function refreshTownControls() {
     renderTownControls(results[1]);
   } catch (error) {
     console.error("街の設定を読み込めませんでした。", error);
+  }
+}
+
+async function refreshShareState() {
+  if (!currentRecord || !photoId || !hasSharedThisRecord || !window.SupabaseShare || !window.SupabaseShare.isConfigured()) return;
+  const localSharedState = getLocalSharedState(photoId);
+  const objectPath = currentRecord.sharedObjectPath || (localSharedState && localSharedState.objectPath) || "";
+  const originalObjectPath = currentRecord.sharedOriginalObjectPath || (localSharedState && localSharedState.originalObjectPath) || "";
+  if (!objectPath) return;
+
+  try {
+    const stillPublished = await window.SupabaseShare.hasSharedObject(objectPath);
+    if (stillPublished) return;
+
+    try {
+      await window.SupabaseShare.deleteSharedObject(objectPath, originalObjectPath);
+    } catch (cleanupError) {
+      console.warn("Supabase上の共有画像の残りを削除できませんでした。", cleanupError);
+    }
+    try {
+      currentRecord = await window.PhotoStore.markUnshared(photoId);
+    } catch (localStateError) {
+      console.warn("端末の共有状態を更新できませんでした。", localStateError);
+      currentRecord.shared = false;
+      delete currentRecord.sharedAt;
+      delete currentRecord.sharedObjectPath;
+      delete currentRecord.sharedOriginalObjectPath;
+    }
+    forgetSharedLocally(photoId);
+    hasSharedThisRecord = false;
+    updateShareButton();
+    showDetailStatus("Supabase上の共有画像が削除されたため、再共有できます。");
+  } catch (checkError) {
+    // If Supabase is temporarily unavailable, retain the shared state to avoid duplicates.
+    console.warn("共有状態を確認できませんでした。", checkError);
   }
 }
 
@@ -194,14 +252,18 @@ async function loadSelectedPhoto() {
         return;
       }
       photoFields.hidden = false;
-      hasSharedThisRecord = currentRecord.shared === true || hasLocalSharedFlag(photoId);
+      const localSharedState = getLocalSharedState(photoId);
+      hasSharedThisRecord = currentRecord.shared === true || Boolean(localSharedState && localSharedState.shared);
+
+      // A Storage deletion trigger normally removes the database row as well.
+      // Check both Storage and the row so manual Supabase deletion re-enables sharing.
+      await refreshShareState();
       photoNameInput.value = currentRecord.name || "";
       savedName = photoNameInput.value;
       photoBirthdayInput.value = currentRecord.birthday || "";
       deleteButton.hidden = false;
       townButton.hidden = false;
       updateShareButton();
-      shareButton.hidden = false;
       await refreshTownControls();
       setTargetImage(currentRecord.cutoutImage);
       return;
@@ -238,10 +300,15 @@ townButton.addEventListener("click", async function () {
   }
 });
 
-window.addEventListener("focus", refreshTownControls);
-window.addEventListener("pageshow", refreshTownControls);
+async function refreshPageState() {
+  await refreshTownControls();
+  await refreshShareState();
+}
+
+window.addEventListener("focus", refreshPageState);
+window.addEventListener("pageshow", refreshPageState);
 document.addEventListener("visibilitychange", function () {
-  if (!document.hidden) refreshTownControls();
+  if (!document.hidden) refreshPageState();
 });
 
 deleteButton.addEventListener("click", function () {
@@ -281,13 +348,78 @@ function closeShareModal() {
 }
 
 shareButton.addEventListener("click", function () {
-  if (!currentRecord || !photoId || shareButton.disabled) return;
+  if (!currentRecord || !photoId) return;
+  if (hasSharedThisRecord) {
+    shareCancelError.hidden = true;
+    shareCancelError.textContent = "";
+    shareCancelModal.hidden = false;
+    confirmCancelShareButton.focus();
+    return;
+  }
   shareStatus.textContent = hasSharedThisRecord ? "共有しました！" : "";
   delete shareStatus.dataset.state;
   confirmShareButton.disabled = hasSharedThisRecord;
   cancelShareButton.disabled = false;
   shareModal.hidden = false;
   confirmShareButton.focus();
+});
+
+dismissCancelShareButton.addEventListener("click", function () {
+  shareCancelModal.hidden = true;
+  shareButton.focus();
+});
+
+shareCancelModal.addEventListener("click", function (event) {
+  if (event.target === shareCancelModal && !confirmCancelShareButton.disabled) {
+    shareCancelModal.hidden = true;
+    shareButton.focus();
+  }
+});
+
+confirmCancelShareButton.addEventListener("click", async function () {
+  if (!currentRecord || !photoId || confirmCancelShareButton.disabled) return;
+  const localSharedState = getLocalSharedState(photoId);
+  const objectPath = currentRecord.sharedObjectPath || (localSharedState && localSharedState.objectPath) || "";
+  const originalObjectPath = currentRecord.sharedOriginalObjectPath || (localSharedState && localSharedState.originalObjectPath) || "";
+
+  confirmCancelShareButton.disabled = true;
+  dismissCancelShareButton.disabled = true;
+  shareCancelError.hidden = true;
+  shareCancelError.textContent = "";
+  try {
+    if (!window.SupabaseShare || !window.SupabaseShare.isConfigured()) {
+      throw new Error("Supabaseに接続できません。通信状態を確認してください。");
+    }
+    await window.SupabaseShare.deleteSharedObject(objectPath, originalObjectPath);
+    try {
+      currentRecord = await window.PhotoStore.markUnshared(photoId);
+    } catch (localStateError) {
+      console.warn("端末の共有状態を更新できませんでした。", localStateError);
+      currentRecord.shared = false;
+      delete currentRecord.sharedAt;
+      delete currentRecord.sharedObjectPath;
+      delete currentRecord.sharedOriginalObjectPath;
+    }
+    forgetSharedLocally(photoId);
+    hasSharedThisRecord = false;
+    updateShareButton();
+    shareStatus.textContent = "共有を取り消しました。";
+    delete shareStatus.dataset.state;
+    confirmShareButton.textContent = "共有する";
+    confirmShareButton.disabled = false;
+    shareCancelModal.hidden = true;
+    showDetailStatus("共有を取り消しました。みんなの街から削除されました。");
+    shareButton.focus();
+  } catch (error) {
+    console.error("共有を取り消せませんでした。", error);
+    shareCancelError.textContent = window.SupabaseShare && typeof window.SupabaseShare.explainUploadError === "function"
+      ? window.SupabaseShare.explainUploadError(error)
+      : (error.message || "共有を取り消せませんでした。もう一度お試しください。");
+    shareCancelError.hidden = false;
+  } finally {
+    confirmCancelShareButton.disabled = false;
+    dismissCancelShareButton.disabled = false;
+  }
 });
 
 cancelShareButton.addEventListener("click", closeShareModal);
@@ -315,18 +447,21 @@ confirmShareButton.addEventListener("click", async function () {
     const latestRecord = await window.PhotoStore.getById(photoId);
     if (!latestRecord) throw new Error("共有する画像が見つかりません。");
     currentRecord = latestRecord;
-    await window.SupabaseShare.uploadCutout(currentRecord.cutoutImage, {
+    const sharedPaths = await window.SupabaseShare.uploadCutout(currentRecord.cutoutImage, {
       name: currentRecord.name,
       birthday: currentRecord.birthday,
       originalImage: currentRecord.originalImage,
     });
     hasSharedThisRecord = true;
-    rememberSharedLocally(photoId);
+    rememberSharedLocally(photoId, sharedPaths);
     updateShareButton();
     try {
-      currentRecord = await window.PhotoStore.markShared(photoId);
+      currentRecord = await window.PhotoStore.markShared(photoId, sharedPaths);
     } catch (stateError) {
       console.error("共有済み状態を端末に保存できませんでした。", stateError);
+      currentRecord.shared = true;
+      currentRecord.sharedObjectPath = sharedPaths.objectPath;
+      currentRecord.sharedOriginalObjectPath = sharedPaths.originalObjectPath;
     }
     shareStatus.textContent = "共有しました！";
     confirmShareButton.textContent = "共有済み";

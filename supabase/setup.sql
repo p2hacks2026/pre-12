@@ -27,6 +27,8 @@ grant usage on schema public to anon, authenticated;
 revoke all on table public.shared_cutouts from anon, authenticated;
 grant select (id, object_path, original_object_path, name, birthday, created_at) on table public.shared_cutouts to anon, authenticated;
 grant insert (object_path, original_object_path, owner_id, name, birthday) on table public.shared_cutouts to authenticated;
+grant delete on table public.shared_cutouts to authenticated;
+grant select, delete on table storage.objects to authenticated;
 
 drop policy if exists "Anyone can view shared cutout records" on public.shared_cutouts;
 create policy "Anyone can view shared cutout records"
@@ -44,6 +46,13 @@ with check (
   owner_id = (select auth.uid())
   and split_part(object_path, '/', 1) = (select auth.uid()::text)
 );
+
+drop policy if exists "Users can delete their own shared cutouts" on public.shared_cutouts;
+create policy "Users can delete their own shared cutouts"
+on public.shared_cutouts
+for delete
+to authenticated
+using (owner_id = (select auth.uid()));
 
 drop policy if exists "Users can upload to their own shared folder" on storage.objects;
 create policy "Users can upload to their own shared folder"
@@ -102,10 +111,15 @@ execute function public.remove_shared_cutout_record();
 -- Remove orphaned gallery rows left by files deleted before this trigger was installed.
 delete from public.shared_cutouts as shared
 where not exists (
-  select 1
-  from storage.objects as object
-  where object.bucket_id = 'shared-cutouts'
-    and object.name = shared.object_path
-);
+    select 1 from storage.objects as object
+    where object.bucket_id = 'shared-cutouts' and object.name = shared.object_path
+  )
+  or (
+    shared.original_object_path is not null
+    and not exists (
+      select 1 from storage.objects as original
+      where original.bucket_id = 'shared-cutouts' and original.name = shared.original_object_path
+    )
+  );
 
 notify pgrst, 'reload schema';
